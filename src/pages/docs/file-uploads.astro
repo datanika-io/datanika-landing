@@ -35,7 +35,7 @@ import DocsLayout from "../../layouts/DocsLayout.astro";
     <li>Drag and drop a file (or click to browse)</li>
     <li>Datanika validates the file format and previews the data</li>
     <li>Choose a destination connection and target schema/table name</li>
-    <li>Select write disposition (append, replace, or merge)</li>
+    <li>Select write disposition (append, replace, or merge). When the disposition is merge, a SQL source also shows Merge strategy: delete-insert, scd2, upsert, or insert-only. Omitting the strategy means delete-insert. cdc is refused. The Merge strategy control is on SQL sources only, and only after write disposition is merge.</li>
     <li>Run the upload — data is loaded into your warehouse</li>
   </ol>
 

@@ -64,7 +64,8 @@ describe("connector guide screenshots (landing#395)", () => {
   it("the corpus is the size this guard was derived against", () => {
     // A tripwire, not a target. If the directory moves or the glob stops matching, every
     // `it.each` below silently becomes zero cases and the suite still goes green.
-    expect(guides.length, `expected 37 connector guides in ${GUIDE_DIR}`).toBe(37);
+    // 39 since landing#782 and landing#783 added servicenow.md and sharepoint.md.
+    expect(guides.length, `expected 39 connector guides in ${GUIDE_DIR}`).toBe(39);
   });
 
   it("the scan actually found image references", () => {
