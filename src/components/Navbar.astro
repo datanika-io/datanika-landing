@@ -20,8 +20,13 @@ const links = [
       <span class="gradient-text">Datanika</span>
     </a>
 
-    <!-- Desktop links -->
-    <div class="hidden items-center gap-8 md:flex">
+    <!--
+      One nowrap row. Its min-content is 1008px, so it does not fit at the md
+      breakpoint (768px) — a landscape phone and an 800px window were getting
+      this row past the edge. 67.5rem (1080px) is the first switch that clears
+      that row plus a scrollbar. The hamburger uses the same switch.
+    -->
+    <div class="hidden items-center gap-8 min-[67.5rem]:flex">
       {links.map((link) => (
         <a
           href={link.href}
@@ -39,7 +44,7 @@ const links = [
       returning user had no sign-in link at all. Both audiences now get the page
       they asked for, and neither destination has to be guessed by the app.
     -->
-    <div class="hidden items-center gap-4 md:flex">
+    <div class="hidden items-center gap-4 min-[67.5rem]:flex">
       <a
         href="https://app.datanika.io/login"
         class="text-sm text-slate-400 transition-colors hover:text-white"
@@ -54,7 +59,7 @@ const links = [
     <!-- Mobile menu button -->
     <button
       id="mobile-menu-btn"
-      class="text-slate-400 hover:text-white md:hidden"
+      class="text-slate-400 hover:text-white min-[67.5rem]:hidden"
       aria-label="Toggle menu"
     >
       <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -64,7 +69,7 @@ const links = [
   </div>
 
   <!-- Mobile menu -->
-  <div id="mobile-menu" class="hidden border-t border-slate-800 px-6 pb-4 md:hidden">
+  <div id="mobile-menu" class="hidden border-t border-slate-800 px-6 pb-4 min-[67.5rem]:hidden">
     {links.map((link) => (
       <a
         href={link.href}
