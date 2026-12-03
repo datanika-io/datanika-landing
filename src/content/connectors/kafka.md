@@ -29,7 +29,7 @@ Apache Kafka is the backbone of most event-driven architectures — teams use Da
 - **Topic-level ACLs** granting the Datanika consumer `READ` on the topics you want to sync, plus `READ` on the consumer group.
 - For an authenticated broker: a **SASL username and password** (on Confluent Cloud, an API key and secret).
 
-> ⚠️ **Check your connection form before you follow the authentication steps.** Broker authentication is new. Open **`/connections`**, pick `kafka` in the type dropdown, and count the fields. **Three** — *Bootstrap Servers*, *Topics*, *Consumer Group ID* — means your deployment predates it, and only a PLAINTEXT broker will connect; **there is no raw-JSON workaround**, and the section below explains why the escape hatch refuses these keys rather than accepting them. **Seven** means you have it. Everything else on this page applies either way.
+> ⚠️ **Check your connection form before you follow the authentication steps.** Broker authentication is new. Open **`/connections`**, pick `kafka` in the type dropdown, and count the fields. **Three** — *Bootstrap Servers*, *Topics*, *Consumer Group ID* — means your deployment predates it, and only a PLAINTEXT broker will connect; **there is no raw-JSON workaround**, and the section below explains why the escape hatch refuses these keys rather than accepting them. **Seven** means you have it. Everything else on this page applies either way. Schema Registry URL, Schema Registry Username, and Schema Registry Password are separate from that count.
 
 ## Broker authentication
 
@@ -57,6 +57,24 @@ For the managed tiers this unblocks:
 >
 > This page previously documented a raw-JSON auth workaround. It was never functional and produced a crash rather than a connection ([#486](https://github.com/datanika-io/datanika-landing/issues/486)).
 
+## Schema Registry
+
+Three optional fields sit under the seven above. They are not part of the three-or-seven count.
+
+| Field | Config key |
+|---|---|
+| Schema Registry URL | `schema_registry_url` |
+| Schema Registry Username | `schema_registry_username` |
+| Schema Registry Password | `schema_registry_password` |
+
+Leave **Schema Registry URL** blank when the topic has no registry. That connection still loads. A JSON object becomes a column per field. Any other payload stays a raw value: text, and JSON that is not an object, land in `_kafka_value`; bytes that are not UTF-8 land in `_kafka_value_raw` as hexadecimal. The row still carries `_kafka_topic`, `_kafka_partition`, `_kafka_offset`, `_kafka_timestamp`, and `_kafka_key`.
+
+With a URL, a Confluent-framed value — a leading zero byte, then a four-byte schema id — is decoded from `{url}/schemas/ids/{id}`. JSON Schema and Avro become columns. A schema document with no type is read as Avro. Any other schema type stops the run with *The Kafka connector reads JSON Schema and Avro.* A value that is not in that frame is loaded by the same rule as a connection with no registry.
+
+**Schema Registry Username** and **Schema Registry Password** belong with the URL. The password is masked and stored encrypted. A username or password while the URL is blank stops the run with *schema_registry_username and schema_registry_password need schema_registry_url on the Kafka connection.*
+
+`schema_registry_url`, `schema_registry_username`, and `schema_registry_password` inside **Use raw JSON config** are refused. The run stops with *Kafka Schema Registry settings belong on the connection, not in the pipeline config.* The pipeline config is a plain JSON column; the connection stores the password encrypted and keeps it out of error messages and backups.
+
 ## Step 1 — Prepare the Kafka cluster
 
 1. **Bootstrap server addresses** — the host:port pairs for your broker(s), e.g. `pkc-abc12.eu-central-1.aws.confluent.cloud:9092`. These must be the **advertised** listeners, and the port must match the protocol you chose: managed clusters publish their SASL_SSL listener on `:9092`, while a self-hosted broker often runs PLAINTEXT and SASL_SSL on different ports.
@@ -78,6 +96,7 @@ For the managed tiers this unblocks:
    - **Security Protocol** *(optional)* — `SASL_SSL` for every managed cluster. Leave blank for a PLAINTEXT broker.
    - **SASL Mechanism** *(optional)* — `PLAIN` on Confluent Cloud, `SCRAM-SHA-256` on Redpanda. Defaults to `PLAIN` when you set a `SASL_*` protocol and leave this blank.
    - **SASL Username** and **SASL Password** *(optional)* — required together whenever the protocol starts with `SASL_`. The password field is masked, stored encrypted, and never quoted back in an error message.
+   - **Schema Registry URL**, **Schema Registry Username**, and **Schema Registry Password** *(optional)* — separate from the three-or-seven count. Leave the URL blank for a topic that carries its own JSON. See [Schema Registry](#schema-registry).
 4. Click **Create Connection**.
 
 ![Adding the Kafka connection in Datanika](/docs/connectors/kafka/02-add-connection.png)
