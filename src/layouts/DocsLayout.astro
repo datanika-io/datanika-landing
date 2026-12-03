@@ -158,7 +158,8 @@ const breadcrumbLD = JSON.stringify({
   <body class="min-h-screen antialiased">
     <Navbar />
     <div class="mx-auto max-w-7xl px-6 pt-24 pb-16">
-      <div class="flex gap-10">
+      <!-- Column below md. A row sizes the mobile select to its longest option and squeezes main. -->
+      <div class="flex flex-col md:flex-row md:gap-10">
         <!-- Sidebar -->
         <aside class="hidden w-56 shrink-0 md:block">
           <nav aria-label="Documentation" class="sticky top-24 max-h-[calc(100vh-7rem)] space-y-3 overflow-y-auto pr-2">
@@ -242,6 +243,17 @@ const breadcrumbLD = JSON.stringify({
     <script>
       const sel = document.getElementById("docs-mobile-nav") as HTMLSelectElement;
       sel?.addEventListener("change", () => { window.location.href = sel.value; });
+
+      // A table sizes to its content. Wider than the article, that content
+      // scrolls the page sideways. The wrapper scrolls the table instead.
+      document.querySelectorAll<HTMLTableElement>(".prose-docs table").forEach((table) => {
+        if (table.parentElement?.hasAttribute("data-table-scroll")) return;
+        const wrap = document.createElement("div");
+        wrap.setAttribute("data-table-scroll", "");
+        wrap.className = "overflow-x-auto";
+        table.parentElement?.insertBefore(wrap, table);
+        wrap.appendChild(table);
+      });
 
       // Persist sidebar group expand/collapse state across pages.
       // Storage key is namespaced under "docs:" so future sidebars (e.g. /api/)
