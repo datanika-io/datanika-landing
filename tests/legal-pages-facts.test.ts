@@ -835,3 +835,40 @@ describe("positive control", () => {
     }
   });
 });
+
+/**
+ * landing#801. The Telegram row used to say alert payloads carry service and
+ * container identifiers, not customer records. A contact-page message now goes
+ * to that same on-call channel and is not stored in the application database.
+ *
+ * The change log on /trust quotes the retired sentence on purpose. The live row
+ * must not. A ban on the whole page would be satisfied by deleting the row and
+ * red on the change log that records the correction.
+ */
+describe("Telegram contact messages", () => {
+  const OLD_ROW = "Alert payloads carry service and container identifiers, not customer records.";
+
+  function telegramDisclosure(name: string, src: string): string {
+    const pattern =
+      name === "privacy"
+        ? /<strong>Telegram<\/strong> \(Telegram FZ-LLC\)[\s\S]*?<\/li>/
+        : /Telegram \(Telegram FZ-LLC\)[\s\S]*?<\/tr>/;
+    const match = src.match(pattern);
+    return match ? squash(match[0]) : "";
+  }
+
+  it.each(both)("%s states the contact message and not the old payload sentence", (name, src) => {
+    const row = telegramDisclosure(name, src);
+    expect(row.length, `${name} Telegram disclosure was not found`).toBeGreaterThan(80);
+    expect(row).toMatch(/infrastructure alert/i);
+    expect(row).toMatch(/name, email, and message/);
+    expect(row).toMatch(/not stored in the application database/);
+    expect(row).not.toMatch(/not customer records/);
+    expect(OLD_ROW).toMatch(/not customer records/);
+  });
+
+  it("the change log may quote the retired sentence", () => {
+    expect(trust).toMatch(/not customer records/);
+    expect(trust).toMatch(/2026-12-04/);
+  });
+});

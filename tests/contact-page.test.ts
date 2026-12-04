@@ -3,6 +3,9 @@
  * link, which does nothing when the browser has no mail handler, while Plausible
  * still counts the click. The address has to be text on the page, with a copy
  * control, the mailto link, and a Gmail compose link.
+ *
+ * landing#801: the same page also links @timev and posts a reach-out form.
+ * The pricing and homepage Contact Us anchors stay on /contact.
  */
 import { readFileSync } from "fs";
 import { resolve } from "path";
@@ -51,8 +54,24 @@ describe("contact page (landing#795)", () => {
     expect(pricing).toMatch(/tier\.ctaHref \? \(\s*<a\b/);
   });
 
-  it("does not add a form, a chat widget, or a new vendor", () => {
-    expect(page).not.toMatch(/<form\b/i);
-    expect(page).not.toMatch(/\b(crisp|intercom|tawk|chatwoot|telegram)\b/i);
+  it("links @timev and posts the reach-out form as JSON", () => {
+    expect(page).toContain('href="https://t.me/timev"');
+    expect(page).toContain(">@timev</a>");
+    expect(page).toContain("Leave your contact details for reaching you out");
+    expect(page).toMatch(/<form\b[^>]*id="contact-reach-out"/);
+    expect(page).toContain('name="name"');
+    expect(page).toContain('name="email"');
+    expect(page).toContain('name="message"');
+    expect(page).toMatch(/<div hidden>[\s\S]*name="company_website"[^>]*value=""/);
+    expect(page).toContain("https://app.datanika.io/api/contact");
+    expect(page).toContain('"Content-Type": "application/json"');
+    const okAt = page.indexOf("response.ok && payload && payload.ok === true");
+    const successAt = page.indexOf("Thank you. We have your message.");
+    expect(okAt).toBeGreaterThan(0);
+    expect(successAt).toBeGreaterThan(okAt);
+    expect(page.indexOf("Thank you. We have your message.", successAt + 1)).toBe(-1);
+    expect(page).toContain("We could not take your message. Use the email address above.");
+    expect(page).not.toMatch(/\b(crisp|intercom|tawk|chatwoot)\b/i);
+    expect(page).not.toMatch(/TELEGRAM_BOT_TOKEN|api\.telegram\.org\/bot/i);
   });
 });

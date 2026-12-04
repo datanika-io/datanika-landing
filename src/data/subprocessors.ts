@@ -204,10 +204,10 @@ export const subprocessors: SubprocessorEntry[] = [
     legal: "Telegram FZ-LLC",
     fn: "Infrastructure alerting",
     purpose:
-      "Delivery of infrastructure alerts to our on-call channel. Alert payloads carry service and container identifiers, not customer records.",
+      "Delivery of infrastructure alerts to our on-call channel, and of the name, email, and message a visitor types on the contact page to that same channel. Alert payloads carry service and container identifiers. A contact message is not stored in the application database.",
     location: "Outside the EEA",
     scope: "processor",
     derivation:
-      "The alert webhook configured on the monitoring stack. Payload contents read off the alert templates.",
+      "Infrastructure alerts use the existing on-call channel. The contact page posts the visitor's name, email, and message to that same channel. The application database does not store the message.",
   },
 ];
