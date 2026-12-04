@@ -115,8 +115,8 @@ Schedules live on their own page and reference the upload **by name**.
 **Fix.** Check the source connection: run a manual query or spot-check in the source system.
 
 ### Costs are higher than expected
-**Cause.** Every run reads the selected source tables again from the start and writes all of those rows again, because an upload keeps no cursor from one run to the next ([Uploads → Incremental cursor](/docs/uploads#incremental-cursor)). `replace` rewrites each table on every run, `merge` merges every row again, and `append` adds another copy of every row.
-**Fix.** Use `merge` with a primary key or `replace`, never `append`, for a scheduled upload. Restrict **Table names** to the tables you query, and schedule the upload no more often than you need fresh data.
+**Cause.** An upload with no cursor reads the selected source tables again from the start and writes those rows again. That is **Full database** mode, a SQL upload with **Enable incremental loading** left off, and the SaaS, OpenAPI, and file paths ([Uploads → Incremental cursor](/docs/uploads#incremental-cursor)). A **Single table** SQL upload with the control ticked continues from the cursor the previous successful run reached, so that run does not write the whole table again. `replace` rewrites each loaded table, `merge` keeps one row per primary key, and `append` adds the rows that were read. Changing the write disposition does not restart a cursor.
+**Fix.** For a scheduled upload with no cursor, use `merge` with a primary key or `replace`. Restrict **Table names** to the tables you query, and schedule the upload no more often than you need fresh data.
 
 ### `Quota exceeded: Too many table update operations`
 **Cause.** BigQuery limits table DML operations to ~1,500/day per table. Very frequent schedules (every few minutes) on many tables can hit this.

@@ -114,7 +114,7 @@ Schedules live on their own page and reference the upload **by name**.
 3. Click **Create Schedule**. The row lands as **Active**, with **Pause** available per row.
 4. Wire up failure alerts in **Settings → Notifications** so you hear about broken runs before your stakeholders do.
 
-**What a scheduled run does to your tables:** every run reads the selected tables again from the start, because an upload keeps no cursor from one run to the next, not even with **Enable incremental loading** ticked ([Uploads → Incremental cursor](/docs/uploads#incremental-cursor)). **Write Disposition** decides what that leaves behind. Under `append`, the default, each run adds another copy of every row: over an unchanged database, a second run doubles every table. Choose `merge` with a primary key to keep one row per key, or `replace` to keep only the latest run's rows.
+**What a scheduled run does to your tables:** A **Single table** upload with **Enable incremental loading** ticked continues from the cursor the previous successful run reached, so a later run reads rows at or past that cursor rather than the whole table again ([Uploads → Incremental cursor](/docs/uploads#incremental-cursor)). A failed run does not move the cursor. **Full database** mode, and a Single table upload with the checkbox off, start each run without the previous run's state and read the selected tables from the start. **Write Disposition** decides what the rows that were read leave behind. Under `append`, the default, those rows are added: over an unchanged database with no cursor, a second run adds another copy of every row. Choose `merge` with a primary key to keep one row per key, or `replace` to keep only the latest run's rows. Changing the write disposition does not restart the cursor.
 
 ---
 
@@ -186,7 +186,7 @@ GRANT CREATE SCHEMA TO datanika_writer;
 
 ### `rowversion` / `timestamp` columns
 **Cause.** SQL Server's `rowversion` (formerly `timestamp`) columns are auto-generated binary values that change on every row update, so they cannot serve as a primary key: an updated row would arrive under a new key.
-**Fix.** With `merge`, set the table's real key (e.g., its `INT` identity column) as the **primary key**. A `rowversion` cursor does not make later runs read less: an upload keeps no cursor from one run to the next, so every run starts again from the beginning ([Uploads → Incremental cursor](/docs/uploads#incremental-cursor)).
+**Fix.** With `merge`, set the table's real key (e.g., its `INT` identity column) as the **primary key**. A `rowversion` cursor on a **Single table** upload with **Enable incremental loading** ticked does continue: the next successful run reads rows at or past the cursor the previous successful run reached. It does not restart because the column is `rowversion`. **Full database** mode has no such cursor ([Uploads → Incremental cursor](/docs/uploads#incremental-cursor)).
 
 ### Bulk insert is slow (destination)
 **Cause.** SQL Server's default transaction isolation and logging can slow down large inserts.

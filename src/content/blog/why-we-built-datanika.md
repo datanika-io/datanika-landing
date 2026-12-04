@@ -33,7 +33,7 @@ Datanika started from a narrow, unglamorous question: what would it take for one
 
 Not a toy. Real credentials, real scheduled loads, real dbt models with tests, real retries, real multi-tenancy. Just without the five-way integration tax.
 
-> **Corrected 2026-09-17.** This line originally promised "real incremental loads". An upload's cursor does not carry from one run to the next, so every run starts again from the beginning of each table ([core#1404](https://github.com/datanika-io/datanika-core/issues/1404)).
+> **Corrected 2026-09-17.** This line originally promised "real incremental loads". The 2026-09-17 text said an upload's cursor does not carry from one run to the next. That described the pre-fix behavior ([core#1404](https://github.com/datanika-io/datanika-core/issues/1404)). A Single table SQL upload with Enable incremental loading ticked now continues from the cursor the previous successful run reached. An upload with no cursor still starts each run without the previous run's state.
 
 The answer turned out to be: use the good open-source pieces, but own the seams.
 

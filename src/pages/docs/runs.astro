@@ -56,7 +56,7 @@ import DocsLayout from "../../layouts/DocsLayout.astro";
       <tr><td><code>running</code></td><td>Execution is in progress</td></tr>
       <tr><td><code>success</code></td><td>Run completed without errors</td></tr>
       <tr><td><code>failed</code></td><td>Run encountered an error</td></tr>
-      <tr><td><code>cancelling</code></td><td>A stop was requested; work already in progress is running to its end</td></tr>
+      <tr><td><code>cancelling</code></td><td>A stop was requested. Further loading stops between chunks. A model already running finishes</td></tr>
       <tr><td><code>cancelled</code></td><td>Run was manually cancelled</td></tr>
     </tbody>
   </table>
@@ -129,14 +129,15 @@ Rows loaded: 15,832</code></pre>
 
   <h3>What cancelling does, and what it does not do</h3>
   <p>
-    <strong>A run that has not started its work yet stops before anything is read or written. Work
-    already in progress cannot be interrupted: it runs to the end, and the run is then marked
-    cancelled. Data already written to your destination stays there, so a re-run that appends
-    loads those rows again.</strong>
+    <strong>A run that has not started its work yet stops before anything is read or written.
+    Cancelling stops further loading. Data already written to your destination stays there.
+    A model already running finishes; later loads do not start.
+    Re-running the pipeline reloads from the source according to the pipeline's write
+    disposition — replace overwrites it, append will duplicate the partial rows, merge
+    reconciles on the primary key.</strong>
   </p>
   <p>
-    <strong>You are billed for what was processed before the run stopped.</strong> For a run whose work
-    had already started, that is all of it.
+    <strong>You are billed for what was processed before the run stopped.</strong>
   </p>
   <ul>
     <li>
@@ -150,9 +151,9 @@ Rows loaded: 15,832</code></pre>
     </li>
   </ul>
   <p>
-    In short: <strong>cancelling keeps a waiting run from starting; it does not stop one that is already
-    working.</strong> To keep a scheduled run from happening at all, pause or delete its schedule before it
-    fires.
+    In short: <strong>cancelling stops further loading.</strong> A model already running finishes;
+    later loads do not start. To keep a scheduled run from happening at all, pause or delete its
+    schedule before it fires.
   </p>
 
   <h2>Error Handling & Retries</h2>
