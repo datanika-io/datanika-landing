@@ -28,12 +28,7 @@ SQLite is the embedded database you already have. Mobile apps, desktop apps, bro
 
 SQLite is a file, not a server. The only thing that varies by environment is how Datanika gets to that file.
 
-🚨 **The one thing to get right: the file must be visible to *both* containers.** Datanika runs the web app (`app`) and the worker (`celery`) as separate containers with separate filesystems. **The load runs in the worker**; **Test Connection, the Data preview and the SQL Editor run in the web app.** Put the file where only the web app can see it and Test Connection still goes green. What the run does next depends on what the worker has at that path:
-
-- **No such directory** — the run fails with `unable to open database file`.
-- **The directory, but not the file** — a one-letter typo in the worker's volume name is enough — the run **succeeds with 0 rows** and leaves an empty file at that path. Every later run succeeds with 0 rows too, and a check that the file *exists* in the worker now passes. Tracked as [core#1401](https://github.com/datanika-io/datanika-core/issues/1401).
-
-Neither the button nor the status badge can tell you which one you have, so compare the file from both containers (step 3 below).
+🚨 **The one thing to get right: the file must be visible to *both* containers.** Datanika runs the web app (`app`) and the worker (`celery`) as separate containers with separate filesystems. **The load runs in the worker**; **Test Connection, the Data preview and the SQL Editor run in the web app.** Put the file where only the web app can see it and Test Connection still goes green. If the worker has no file at that path, the run fails before it reads anything. It does not create a database, and it does not finish `success`. The message names the path: there is no SQLite database file where this upload runs, Test Connection runs in the web app, and uploads run in the worker. Compare the file from both containers (step 3 below). A missing file used to finish `success` with 0 rows and leave an empty file behind ([core#1401](https://github.com/datanika-io/datanika-core/issues/1401)). That is not what the run does now.
 
 **Self-hosted Datanika — file already on the host**
 
@@ -89,10 +84,10 @@ Then use `/mnt/myapp/app.sqlite` as the path in Step 2. Read-only is enough — 
    - *Connected — read the database at '…'.* (green)
    - *No database at '…'. Check the path, or create the file first.* — nothing exists at that path. Testing does not create a file.
    - *Cannot open '…' — check that it is a database file and that it is readable.* — something is there, but it is not a SQLite database you can read. A plain text file lands here, not on the green answer.
-   > ⚠️ **A green Test Connection does not mean the load will work.** Test Connection runs in the **web app** container; the load runs in the **worker**. If the worker cannot see the same file, this button still opens the one the web app sees and reports success — and the run then either fails or succeeds with nothing (Step 1). The checksum comparison in Step 1 step 3 is the one that answers the question this button looks like it is answering.
+   > ⚠️ **A green Test Connection does not mean the load will work.** Test Connection runs in the **web app** container; the load runs in the **worker**. If the worker cannot see the same file, this button still opens the one the web app sees and reports success — and the run then fails, without creating a file (Step 1). The checksum comparison in Step 1 step 3 is the one that answers the question this button looks like it is answering.
 5. Click **Create Connection**.
 
-> **Name + path is all you get on the form.** The SQLite Connection form has exactly two inputs: Connection Name and Database Path (plus a **Use raw JSON config** escape hatch for advanced cases). There is no read-only toggle. A run reads your tables without changing the file — its checksum is the same before and after — but it is not a read-only open: pointed at a path where the worker finds no file, it creates an empty one there ([core#1401](https://github.com/datanika-io/datanika-core/issues/1401)).
+> **Name + path is all you get on the form.** The SQLite Connection form has exactly two inputs: Connection Name and Database Path (plus a **Use raw JSON config** escape hatch for advanced cases). There is no read-only toggle. A run that finds the file opens it read-only, so a successful run does not change the file — its checksum is the same before and after. A path where the worker finds no file fails the run and does not create one ([core#1401](https://github.com/datanika-io/datanika-core/issues/1401)).
 
 ![Adding the SQLite connection in Datanika](/docs/connectors/sqlite/02-add-connection.png)
 
@@ -140,7 +135,7 @@ Schedules live on their own page and reference the upload **by name**.
 3. Click **Create Schedule**. The row lands as **Active**, with **Pause** available per row.
 4. Wire up failure alerts in **Settings → Notifications** so you hear about broken runs before your stakeholders do.
 
-**What a scheduled run does to your tables:** every run reads the selected tables again from the start, because an upload keeps no cursor from one run to the next, not even with **Enable incremental loading** ticked ([Uploads → Incremental cursor](/docs/uploads#incremental-cursor)). **Write Disposition** decides what that leaves behind. Under `append`, the default, each run adds another copy of every row: over an unchanged database, a second run doubles every table. Choose `merge` with a primary key to keep one row per key, or `replace` to keep only the latest run's rows.
+**What a scheduled run does to your tables:** A **Single table** upload with **Enable incremental loading** ticked continues from the cursor the previous successful run reached, so a later run reads rows at or past that cursor rather than the whole table again ([Uploads → Incremental cursor](/docs/uploads#incremental-cursor)). A failed run does not move the cursor. **Full database** mode, and a Single table upload with the checkbox off, start each run without the previous run's state and read the selected tables from the start. **Write Disposition** decides what the rows that were read leave behind. Under `append`, the default, those rows are added: over an unchanged database with no cursor, a second run adds another copy of every row. Choose `merge` with a primary key to keep one row per key, or `replace` to keep only the latest run's rows. Changing the write disposition does not restart the cursor.
 
 ## Troubleshooting
 
@@ -166,8 +161,8 @@ If it is missing from `datanika-celery` but present in `datanika-app`, your volu
 **Fix.** Clean the source: `UPDATE <table> SET <col> = CAST(<col> AS INTEGER) WHERE typeof(<col>) = 'text';`. Or set the column's destination type explicitly to `TEXT` in Datanika's schema override so you can clean it downstream in dbt.
 
 ### First run completes instantly with zero rows
-**Cause.** Most often, **the worker is not reading your file.** If the worker has the directory but not the file, the run creates an empty database at that path and finishes `success` with `0` rows — and every later run does the same ([core#1401](https://github.com/datanika-io/datanika-core/issues/1401)). Otherwise the file itself is empty or unused, or the tables are in a different attached database than Datanika sees.
-**Fix.** Run the checksum comparison from Step 1 step 3 first. A 0-byte file, or a checksum that differs from the web app's, means the worker is looking somewhere else: fix the volume so both containers mount the same one, then run again. If the checksums match, run `.tables` against the file in the `sqlite3` CLI to confirm it contains data. If the app uses `ATTACH DATABASE`, each attached file is a separate connection — point Datanika at the specific file you need, not the main one.
+**Cause.** A missing file does not finish this way. That run fails and names the path ([core#1401](https://github.com/datanika-io/datanika-core/issues/1401)). A `success` with `0` rows means the file was read and the tables it holds are empty, or the tables are in a different attached database than Datanika sees.
+**Fix.** Run the checksum comparison from Step 1 step 3 first. A checksum that differs from the web app's means the worker is looking somewhere else: fix the volume so both containers mount the same one, then run again. If the checksums match, run `.tables` against the file in the `sqlite3` CLI to confirm it contains data. If the app uses `ATTACH DATABASE`, each attached file is a separate connection — point Datanika at the specific file you need, not the main one.
 
 ## Related
 

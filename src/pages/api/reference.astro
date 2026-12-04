@@ -397,8 +397,8 @@ POST /api/v1/pipelines/1/run?wait=true&timeout=120
 #
 # "status" tells you WHICH of the two happened, and they are different outcomes:
 #   "cancelled"  — the run had not started its work. Nothing was read or written.
-#   "cancelling" — the run was already working. It is still working, and becomes
-#                  "cancelled" when the work it is doing ends. Poll GET /runs/{id}.
+#   "cancelling" — further loading stops between chunks. A model already running
+#                  finishes; later loads do not start. Poll GET /runs/{id}.
 {
   "id": 43,
   "status": "cancelling",
@@ -412,14 +412,15 @@ POST /api/v1/pipelines/1/run?wait=true&timeout=120
     Only <code>status: "cancelled"</code> means no further work will happen.
   </p>
   <p>
-    <strong>A run that has not started its work yet stops before anything is read or written. Work
-    already in progress cannot be interrupted: it runs to the end, and the run is then marked
-    cancelled. Data already written to your destination stays there, so a re-run that appends
-    loads those rows again.</strong>
+    <strong>A run that has not started its work yet stops before anything is read or written.
+    Cancelling stops further loading. Data already written to your destination stays there.
+    A model already running finishes; later loads do not start.
+    Re-running the pipeline reloads from the source according to the pipeline's write
+    disposition — replace overwrites it, append will duplicate the partial rows, merge
+    reconciles on the primary key.</strong>
   </p>
   <p>
-    <strong>You are billed for what was processed before the run stopped.</strong> So cancelling and
-    re-triggering a run that is already working runs the job twice, and bills for both.
+    <strong>You are billed for what was processed before the run stopped.</strong>
   </p>
 
   <h2>Schedules</h2>

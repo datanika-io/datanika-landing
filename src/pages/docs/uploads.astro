@@ -39,7 +39,7 @@ import DocsLayout from "../../layouts/DocsLayout.astro";
       <tr><td><code>merge</code></td><td>Upsert — update existing rows and insert new ones (requires a primary key)</td></tr>
     </tbody>
   </table>
-  <p>The Write Disposition control appears for SQL database sources. A run of one does not remember where the previous run stopped (see <a href="#incremental-cursor">Incremental cursor</a>), so every run reads the rows an earlier run already loaded, plus any new ones. The disposition decides what that leaves behind: <code>append</code>, the default, adds them all again, so the table holds another copy after each run; <code>merge</code> keeps one row per primary key; <code>replace</code> keeps only the latest run's rows. Choose <code>merge</code> or <code>replace</code> for an upload you schedule.</p>
+  <p>The Write Disposition control appears for SQL database sources. What a run reads depends on the cursor, not on the disposition (see <a href="#incremental-cursor">Incremental cursor</a>). A <strong>Single table</strong> upload with <strong>Enable incremental loading</strong> ticked continues from the cursor the previous successful run reached, and reads rows at or past that cursor. An upload with no cursor — <strong>Full database</strong> mode, or a Single table upload with the checkbox off — starts each run without the previous run's state, so it reads the rows an earlier run already loaded, plus any new ones. The disposition decides what the rows that were read leave behind: <code>append</code>, the default, adds them; <code>merge</code> keeps one row per primary key; <code>replace</code> keeps only the latest run's rows. Changing the write disposition does not restart the cursor.</p>
 
   <h2>How to create an upload</h2>
   <ol class="list-decimal pl-6 space-y-2">
@@ -50,18 +50,16 @@ import DocsLayout from "../../layouts/DocsLayout.astro";
     <li>Select a <strong>Destination</strong> connection (where data goes)</li>
     <li>Choose mode: <strong>Single table</strong> (specify table name) or <strong>Full database</strong> (replicate all tables)</li>
     <li>Select a write disposition: <code>append</code>, <code>replace</code>, or <code>merge</code> (merge requires a primary key)</li>
-    <li>Optionally, on a <strong>Single table</strong> upload, tick <strong>Enable incremental loading</strong> and give a cursor column (e.g., <code>updated_at</code>). Read <a href="#incremental-cursor">Incremental cursor</a> first: the cursor does not carry from one run to the next.</li>
+    <li>Optionally, on a <strong>Single table</strong> upload, tick <strong>Enable incremental loading</strong> and give a cursor column (e.g., <code>updated_at</code>) and an initial value. Read <a href="#incremental-cursor">Incremental cursor</a> first: the next successful run continues from the cursor the previous successful run reached.</li>
     <li>Click <strong>Create Upload</strong> to save, then click <strong>Run</strong> to execute</li>
   </ol>
 
   <h2 id="incremental-cursor">Incremental cursor</h2>
   <p>A <strong>Single table</strong> upload from a SQL database offers <strong>Enable incremental loading</strong>, with a cursor column such as <code>updated_at</code>, an optional initial value and a row order.</p>
-  <p><strong>The cursor does not carry from one run to the next.</strong> Each run builds a new dlt pipeline with no stored state, so it starts again from the initial value, or from the first row when none is set, and reads every row past it. It does not skip the rows an earlier run already loaded:</p>
-  <ul>
-    <li>Under <code>append</code>, the default, every run adds those rows again, so the table grows by the whole selection on each run.</li>
-    <li>Under <code>merge</code> with a primary key, the table keeps one row per key, but every run still reads and writes the whole selection.</li>
-  </ul>
-  <p>For a scheduled upload, choose <code>merge</code> or <code>replace</code>. Tracked as <a href="https://github.com/datanika-io/datanika-core/issues/1404">core#1404</a>.</p>
+  <p>With that control ticked, the next successful run continues from the cursor the previous successful run reached. It reads rows at or past that cursor. A failed run does not move the cursor.</p>
+  <p>Changing the source connection, the source schema, the table, the cursor column, the initial value, the destination connection, or the destination schema starts the next run from the initial value. Changing or clearing the initial value is how you re-extract. There is no separate reset control. Changing the write disposition does not restart the cursor.</p>
+  <p>An upload with no cursor still starts each run without the previous run's state. That includes <strong>Full database</strong> mode, a SQL upload with the checkbox off, and the SaaS, OpenAPI, and file paths. Those runs read their selection from the start again.</p>
+  <blockquote><p><strong>Corrected 2026-12-04.</strong> The 2026-09-17 text on this page said the cursor does not carry from one run to the next, and told every scheduled upload to choose <code>merge</code> or <code>replace</code>. That described the pre-fix behavior (<a href="https://github.com/datanika-io/datanika-core/issues/1404">core#1404</a>). It is not what a Single table SQL upload with the control ticked does now.</p></blockquote>
 
   <h2>Schema Contract</h2>
   <p>Define how Datanika handles schema changes detected in the source:</p>

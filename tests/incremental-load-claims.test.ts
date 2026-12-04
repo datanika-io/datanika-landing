@@ -1,6 +1,6 @@
 /**
- * core#1404 AC3: the site must not advertise an extract-load that resumes between runs, because
- * an upload does not.
+ * core#1404: a Single table SQL upload with Enable incremental loading ticked resumes.
+ * The site must say that, and must not say the opposite as current behavior.
  *
  * ## What was measured
  *
@@ -18,18 +18,16 @@
  * blog posts published incremental timings from `scripts/benchmark/benchmark.py`, which calls dlt
  * directly under the fixed pipeline name `bench_incr`: the control arm above, not the product.
  *
- * ## The invariant
+ * ## The invariant, after the cursor was fixed
  *
- * While an upload's cursor does not carry from one run to the next, no page a reader can reach,
- * and no post waiting for its publish date, advertises a resuming extract. The pages that document
- * the control say what it does.
+ * Production `75771fe4` gives that SQL upload one pipeline name across runs. A page a reader can
+ * reach must not say, as current behavior, that this cursor does not carry. A dated note may say
+ * the 2026-09-17 text described the pre-fix behavior. An OpenAPI upload has no resumable cursor
+ * and still says so. The bans below are the claims that stayed false: change tracking, a faster
+ * later run, only-new-rows slogans, S3 incremental file discovery. Do not delete this file.
  *
- * ## Flip condition: repoint, never delete (WORKFLOW_RULES §5a)
- *
- * core#1404 AC2 is Product's decision: fix the cursor, or stop calling the mode incremental. If the
- * cursor is fixed, the bans below become wrong about the product, and this file goes red on
- * correct copy. That red is the prompt to rewrite the presence checks to the new behaviour and to
- * narrow the bans to what is still false then. Do not delete the file.
+ * The 11.3s and 46.9s figures measured `benchmark.py` calling dlt under `bench_incr`, not an
+ * upload. A page that publishes them as a product measurement fails.
  *
  * ## How it reads the site
  *
@@ -154,7 +152,7 @@ const HONEST: { text: string; where: string }[] = [
     where: "docs/connectors/json/index.html",
   },
   {
-    text: "The cursor does not carry from one run to the next.",
+    text: "A failed run does not move the cursor.",
     where: "docs/uploads/index.html",
   },
 ];
@@ -253,6 +251,33 @@ function readerTextOfSource(src: string): { text: string; exempted: number } {
   return { text: squash(inlineText(out.join("\n")).replace(/[*`]/g, "")), exempted };
 }
 
+/**
+ * Current-behavior claim that an incremental SQL cursor does not survive the next run.
+ * A dated note that names the 2026-09-17 text as pre-fix may use the old words.
+ * An OpenAPI upload still has no resumable cursor, and may say so.
+ */
+const STALE_SQL_CURSOR =
+  /cursor[^.<]{0,80}\bdoes not carry\b|\bdoes not carry\b[^.<]{0,50}\bcursor\b|keeps no cursor from one run to the next|not even with Enable incremental loading/i;
+
+function allowsStaleCursorWording(chunk: string): boolean {
+  return /pre-fix|2026-09-17 text/i.test(chunk) || /no resumable cursor/i.test(chunk);
+}
+
+function chunksOf(raw: string): string[] {
+  return raw
+    .split(/<\/p>|<\/li>|<\/blockquote>|<\/h[1-6]>|\n\s*\n/i)
+    .map((chunk) => squash(inlineText(chunk)))
+    .filter((chunk) => chunk.length > 0);
+}
+
+/** 11.3s and 46.9s are withdrawn benchmark.py figures, not an upload's timing. */
+function publishesTimingAsProduct(chunk: string): boolean {
+  if (!/11\.3s|46\.9s/.test(chunk)) return false;
+  const withdrawn =
+    /benchmark\.py/i.test(chunk) && /withdrawn|not a product measurement|not a Datanika upload/i.test(chunk);
+  return !withdrawn;
+}
+
 /** The predicate every sweep and every control calls. */
 function claimsIn(text: string): { ban: string; match: string }[] {
   const found: { ban: string; match: string }[] = [];
@@ -328,7 +353,7 @@ describe("the site does not advertise an upload that resumes between runs (core#
         .filter((c) => !allowed(d.file, c.ban))
         .map((c) => `${d.file}: ${c.ban}: "${c.match}"`),
     );
-    expect(hits, `core#1404: an upload's cursor does not carry between runs.\n${hits.join("\n")}`).toEqual([]);
+    expect(hits, `a still-false incremental claim is on a built page.\n${hits.join("\n")}`).toEqual([]);
   });
 
   it("no source file advertises one either, scheduled posts included", () => {
@@ -337,7 +362,7 @@ describe("the site does not advertise an upload that resumes between runs (core#
         .filter((c) => !allowed(s.file, c.ban))
         .map((c) => `${s.file}: ${c.ban}: "${c.match}"`),
     );
-    expect(hits, `core#1404: an upload's cursor does not carry between runs.\n${hits.join("\n")}`).toEqual([]);
+    expect(hits, `a still-false incremental claim is in source.\n${hits.join("\n")}`).toEqual([]);
   });
 
   it("every exemption is still in use", () => {
@@ -360,7 +385,7 @@ describe("the site does not advertise an upload that resumes between runs (core#
     expect(hits, hits.join("\n")).toEqual([]);
   });
 
-  it("/docs/uploads says the cursor does not carry between runs, once, with the issue", () => {
+  it("/docs/uploads says a ticked SQL cursor continues, and a failed run does not move it", () => {
     const page = dist.find((d) => d.file === "docs/uploads/index.html");
     expect(page, "dist/docs/uploads/index.html is missing").toBeTruthy();
     const html = readFileSync(resolve(DIST, "docs/uploads/index.html"), "utf-8");
@@ -371,9 +396,21 @@ describe("the site does not advertise an upload that resumes between runs (core#
     // The link is an attribute, which inlineText removes with its tag, so read it off the markup.
     expect(sectionHtml).toContain(ISSUE_URL);
     const body = squash(inlineText(sectionHtml));
-    expect(body).toMatch(/cursor[^.<]{0,40}\bdoes not carry\b/i);
-    expect(body).toMatch(/\bappend\b/);
-    expect(body).toMatch(/\bmerge\b/);
+    expect(body).toMatch(/continues from the cursor the previous successful run reached/i);
+    expect(body).toMatch(/failed run does not move the cursor/i);
+    expect(body).toMatch(/source connection/i);
+    expect(body).toMatch(/source schema/i);
+    expect(body).toMatch(/cursor column/i);
+    expect(body).toMatch(/initial value/i);
+    expect(body).toMatch(/destination connection/i);
+    expect(body).toMatch(/destination schema/i);
+    expect(body).toMatch(/changing or clearing the initial value/i);
+    expect(body).toMatch(/write disposition does not restart/i);
+    expect(body).toMatch(/full database/i);
+    expect(body).toMatch(/checkbox off/i);
+    expect(body).toMatch(/SaaS, OpenAPI, and file paths/i);
+    const current = body.replace(/Corrected 2026-12-04[\s\S]*$/, "");
+    expect(current).not.toMatch(/\bdoes not carry\b/i);
   });
 
   it("every SQL-source guide says what a scheduled run does under append, and links the explanation", () => {
@@ -422,5 +459,42 @@ describe("the site does not advertise an upload that resumes between runs (core#
     const readme = readFileSync(resolve(ROOT, "scripts/benchmark/README.md"), "utf-8");
     expect(readme).toContain("bench_incr");
     expect(readme).toContain(ISSUE_URL);
+    expect(readme).toMatch(/not a product measurement/i);
+  });
+
+  it("no page says an incremental SQL cursor does not carry, as current behavior", () => {
+    const hits: string[] = [];
+    const consider = (file: string, raw: string) => {
+      for (const chunk of chunksOf(raw)) {
+        if (STALE_SQL_CURSOR.test(chunk) && !allowsStaleCursorWording(chunk)) hits.push(`${file}: ${chunk.slice(0, 180)}`);
+      }
+    };
+    for (const file of distFiles) consider(relTo(DIST, file), readFileSync(file, "utf-8"));
+    for (const file of sourceFiles) consider(relTo(ROOT, file), readFileSync(file, "utf-8"));
+    const planted = "The cursor does not carry from one run to the next on a Single table SQL upload.";
+    expect(STALE_SQL_CURSOR.test(planted) && !allowsStaleCursorWording(planted)).toBe(true);
+    const noted = "The 2026-09-17 text said the cursor does not carry. That described the pre-fix behavior.";
+    expect(allowsStaleCursorWording(noted)).toBe(true);
+    const openapi = "This OpenAPI upload has no resumable cursor. It does not carry from one run to the next.";
+    expect(allowsStaleCursorWording(openapi)).toBe(true);
+    expect(hits, hits.join("\n")).toEqual([]);
+  });
+
+  it("withdrawn incremental timings are not published as a product measurement", () => {
+    const hits: string[] = [];
+    const consider = (file: string, raw: string) => {
+      for (const chunk of chunksOf(raw)) {
+        if (publishesTimingAsProduct(chunk)) hits.push(`${file}: ${chunk.slice(0, 180)}`);
+      }
+    };
+    for (const file of distFiles) consider(relTo(DIST, file), readFileSync(file, "utf-8"));
+    for (const file of sourceFiles) consider(relTo(ROOT, file), readFileSync(file, "utf-8"));
+    expect(publishesTimingAsProduct("The incremental sync finished in 11.3s on the dedicated box.")).toBe(true);
+    expect(
+      publishesTimingAsProduct(
+        "Withdrawn: 11.3s and 46.9s measured benchmark.py, not a Datanika upload.",
+      ),
+    ).toBe(false);
+    expect(hits, hits.join("\n")).toEqual([]);
   });
 });
