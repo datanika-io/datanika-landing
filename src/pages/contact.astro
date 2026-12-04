@@ -1,0 +1,50 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<Layout
+  title="Contact — Datanika"
+  description="Email Datanika at info@datanika.io. Copy the address, open your mail app, or compose in Gmail in the browser."
+  ogImage="/logo.png"
+>
+  <Navbar />
+  <main class="mx-auto max-w-4xl px-6 py-20">
+    <h1 class="mb-4 text-4xl font-bold gradient-text">Contact</h1>
+    <p class="mb-8 max-w-2xl text-lg leading-relaxed text-slate-300">
+      Email
+      <span class="font-medium text-white">info@datanika.io</span>.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <button
+        type="button"
+        id="copy-contact-address"
+        aria-label="Copy email address"
+        class="btn-secondary rounded-lg px-4 py-2 text-sm font-semibold"
+      >Copy email address</button>
+      <a
+        href="mailto:info@datanika.io"
+        class="text-sm text-violet-400 underline underline-offset-2 hover:text-violet-300"
+      >Email info@datanika.io</a>
+      <a
+        href="https://mail.google.com/mail/?view=cm&fs=1&to=info@datanika.io"
+        class="text-sm text-violet-400 underline underline-offset-2 hover:text-violet-300"
+      >Compose in Gmail</a>
+    </div>
+  </main>
+  <Footer />
+  <script>
+    const button = document.querySelector("#copy-contact-address");
+    button?.addEventListener("click", async () => {
+      const address = "info@datanika.io";
+      if (!(button instanceof HTMLButtonElement)) return;
+      try {
+        await navigator.clipboard.writeText(address);
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Select the address above";
+      }
+    });
+  </script>
+</Layout>

@@ -99,7 +99,7 @@ export const tiers: PricingTier[] = [
       "Priority support with SLA",
     ],
     cta: "Contact Us",
-    ctaHref: "mailto:info@datanika.io",
+    ctaHref: "/contact",
     highlighted: false,
   },
 ];
