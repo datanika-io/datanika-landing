@@ -2,32 +2,33 @@
 
 Marketing and content site for [Datanika](https://datanika.io) — an open-source data pipeline platform (dlt + dbt-core + Reflex) living at [datanika-io/datanika-core](https://github.com/datanika-io/datanika-core).
 
-This is a multi-section Astro site: homepage, blog, docs, comparisons, connector pages, use-cases, templates, AI-agent landing, and an API reference. Production build currently emits **112 pages** from 38 source routes + content collections.
+This is a multi-section Astro site: homepage, blog, docs, comparisons, connector pages, use-cases, templates, AI-agent landing, an API reference, contact, and legal pages. `npm run build` on this tree reports **205 pages**. That figure is Astro's page count from the 2026-12-04 build of this tree. It includes `/test-fixtures/layout-fixture`. The three redirect stubs at `/docs/api`, `/docs/api-keys`, and `/docs/api-versioning` are extra HTML files beside that count. Generated `/og/*` images and `/rss.xml` are separate build outputs.
 
 ## Tech stack
 
 - **Astro 5** — static site generator, content collections, sitemap integration
 - **Tailwind CSS 4** — utility-first styling via `@tailwindcss/vite`
 - **Inter** — self-hosted via `public/fonts/inter/` (switched off Google Fonts CDN in PR #77 for better LCP)
-- **Vitest** — 920 tests across 38 test files, all running in CI on PRs to `dev` and `main`
-- **Plausible** — privacy-friendly analytics wired in `Layout.astro` with pricing-page conversion goals
-- **Google Ads** — `gtag.js` conversion tracking wrapped into the `ConversionCTA` component
+- **Vitest** — 2955 tests across 99 test files, all running in CI on PRs to `dev` and `main`
+- **Plausible** — privacy-friendly analytics in `PlausibleScript.astro`, included from `Layout.astro`, `DocsLayout.astro`, and `ApiLayout.astro`, with pricing-page conversion goals
 
 ## Site sections
 
 | Section | Route | Pages | Notes |
 |---|---|---|---|
 | Homepage | `/` | 1 | Hero + Features + Templates + HowItWorks + Integrations + Pricing |
-| Blog | `/blog/*` | 16 posts | Astro content collection at `src/content/blog/` |
-| Docs | `/docs/*` | ~20 | Architecture, getting started, connectors, pipelines, transformations, scheduling, self-hosting, audit log, AI agents |
-| Connectors | `/connectors/[slug]` | 32 + index | Driven by `src/data/connectors.ts`; 15 have full setup guides at `src/content/connectors/<slug>.md` |
-| Use cases | `/use-cases/[slug]` | 10 + index | Source → destination migration pages (e.g. `postgresql-to-bigquery`) |
+| Blog | `/blog/*` | 68 posts + index | 68 markdown files in `src/content/blog/`. None set `draft: true`. |
+| Docs | `/docs/*` | 21 static routes + 39 guides | Static routes are the `.astro` files under `src/pages/docs/` except `connectors/[slug].astro`. Guides are the non-draft files in `src/content/connectors/`. |
+| Connectors | `/connectors/[slug]` | 37 + index | Driven by `src/data/connectors.ts`. ServiceNow and SharePoint have setup guides and are not rows in that file. |
+| Use cases | `/use-cases/[slug]` | 12 + index | Source → destination pages in `src/data/use-cases.ts` |
 | Comparisons | `/compare/{airbyte,fivetran,hevo,stitch}` | 4 | Feature matrix vs each competitor |
 | Templates | `/templates/[slug]` | 3 + index | Pre-configured pipeline templates with HowTo JSON-LD |
 | AI agents | `/ai-agents`, `/docs/ai-agents` | 2 | Positions the 5-tier agent API — see PRs #97, #121 |
-| API reference | `/api/{index,keys,reference}` | 3 | REST API v1 docs with scopes and rate limits |
+| API reference | `/api/{index,keys,reference,versioning}` | 4 | REST API v1 docs with scopes and rate limits |
 | Pricing | `/pricing` | 1 | 3-tier table + annual toggle + FAQ with `FAQPage` JSON-LD |
-| Legal | `/{terms,privacy,refund}` | 3 | |
+| Contact | `/contact` | 1 | Public contact page |
+| Other product pages | `/why-cheaper`, `/features/volume-pricing` | 2 | |
+| Legal | `/{terms,privacy,refund,trust,dpa}` | 5 | |
 | OG images | `/og/*` | generated | Build-time OG image generation for every SEO leaf page |
 | Misc | `/404`, `/rss.xml` | — | Branded 404, blog RSS feed |
 
@@ -46,38 +47,42 @@ datanika-landing/
 │   │   ├── Pricing.astro           # 3-tier pricing table with annual toggle
 │   │   ├── FAQ.astro               # Accordion fed from `src/data/pricing-faq.ts`
 │   │   ├── CtaBanner.astro         # Final call-to-action section
-│   │   ├── ConversionCTA.astro     # CTA wrapper that fires gtag conversion events
+│   │   ├── ConversionCTA.astro     # CTA wrapper that fires a Plausible custom event
 │   │   ├── RelatedConnectors.astro # Cross-link block used on connector/docs pages
 │   │   └── Footer.astro
 │   ├── content/                # Astro content collections
-│   │   ├── blog/                   # 16 markdown blog posts
-│   │   └── connectors/             # Per-connector setup guides (15/32 complete)
+│   │   ├── blog/                   # 68 markdown blog posts, none draft
+│   │   └── connectors/             # 39 setup guides; 37 of those slugs are in connectors.ts
 │   ├── data/                   # Typed data modules + build-time SoT fetches
 │   │   ├── agent-tiers.ts          # Fetches /api/v1/meta/agent-tiers at build with fallback snapshot
 │   │   ├── agent-tiers.fallback.json
-│   │   ├── connectors.ts           # 32 connectors (categories, logos, primary keywords)
-│   │   ├── use-cases.ts            # 10 source→destination migration pages
+│   │   ├── connectors.ts           # 37 connectors (categories, logos, primary keywords)
+│   │   ├── use-cases.ts            # 12 source→destination migration pages
 │   │   ├── templates.ts            # 3 pipeline templates — slugs mirror core `PipelineTemplate`
 │   │   ├── pricing-faq.ts          # Q&A for /pricing, also rendered as FAQPage JSON-LD
 │   │   └── software-application.ts # Homepage SoftwareApplication JSON-LD
 │   ├── layouts/
 │   │   ├── Layout.astro            # Base layout with meta, OG, breadcrumbs, JSON-LD
-│   │   └── DocsLayout.astro        # Docs layout with sidebar, TOC, BreadcrumbList JSON-LD
+│   │   ├── DocsLayout.astro        # Docs layout with sidebar, TOC, BreadcrumbList JSON-LD
+│   │   └── ApiLayout.astro         # API reference layout
 │   ├── pages/                  # File-based routes
 │   │   ├── index.astro
 │   │   ├── ai-agents.astro
+│   │   ├── contact.astro
 │   │   ├── pricing.astro
+│   │   ├── why-cheaper.astro
 │   │   ├── 404.astro
 │   │   ├── rss.xml.ts
-│   │   ├── api/{index,keys,reference}.astro
+│   │   ├── api/{index,keys,reference,versioning}.astro
 │   │   ├── blog/               # Content collection route
 │   │   ├── compare/{airbyte,fivetran,hevo,stitch}.astro
 │   │   ├── connectors/{[slug],index}.astro
-│   │   ├── docs/*              # ~20 doc pages
+│   │   ├── docs/*              # 21 static routes plus connector guides
+│   │   ├── features/volume-pricing.astro
 │   │   ├── og/                 # Build-time OG image generation
 │   │   ├── templates/{[slug],index}.astro
 │   │   ├── use-cases/{[slug],index}.astro
-│   │   └── {terms,privacy,refund}.astro
+│   │   └── {terms,privacy,refund,trust,dpa}.astro
 │   └── styles/
 │       └── global.css              # Tailwind import + custom theme + self-hosted Inter
 ├── public/
@@ -98,9 +103,9 @@ datanika-landing/
 ```bash
 npm install           # install dependencies
 npm run dev           # dev server on localhost:4321
-npm run build         # production build to dist/ — emits 112 pages
+npm run build         # production build to dist/ — Astro reports 205 pages
 npm run preview       # preview production build
-npm run test          # vitest run — 920 tests
+npm run test          # vitest run — 2955 tests in 99 files
 ```
 
 For pre-push safety, also run the repo precheck from the monorepo root:
@@ -120,7 +125,7 @@ The pattern is deliberate: hardcoded content drifted out of sync with the app be
 
 ## Testing guardrails
 
-The 920-test suite isn't just unit coverage — it's a layer of drift guardrails that enforce what the marketing site is allowed to claim:
+The 2955-test suite isn't just unit coverage — it's a layer of drift guardrails that enforce what the marketing site is allowed to claim:
 
 - **Internal links**: every `/connectors/<slug>`, `/use-cases/<slug>`, `/templates/<slug>` referenced in prose must resolve to a generated page
 - **SEO consistency**: title/meta/H1 pass for all SEO leaf pages against the format rules in `plans/growth/SEO_KEYWORDS.md`
