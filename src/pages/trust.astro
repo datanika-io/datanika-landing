@@ -305,7 +305,11 @@ import Footer from "../components/Footer.astro";
                 <td class="py-3">
                   Both are cookie-free: no cookies, no browser storage, no cross-site identifier,
                   no advertising or behavioural profile. Plausible CE is self-hosted on our own
-                  Greek server. Cloudflare Web Analytics runs on this marketing site only, for
+                  Greek server. app.datanika.io is measured with the same self-hosted Plausible, on a
+                  separate site named app.datanika.io. Page addresses in the product are
+                  included. Pipeline data, credentials, and message bodies are not. The
+                  production app is still dark, so this measurement is not switched on there.
+                  Cloudflare Web Analytics runs on this marketing site only, for
                   page-load timings. Cloudflare already terminates TLS for every request you make
                   to us, so this is an additional function performed by a sub-processor we already
                   use — not a new company receiving your data.
@@ -587,6 +591,16 @@ import Footer from "../components/Footer.astro";
         <div class="mt-6 rounded-lg border border-slate-800 bg-slate-900/50 p-5">
           <h3 class="text-sm font-medium text-white mb-2">Change log</h3>
           <ul class="text-sm text-slate-400 space-y-1">
+            <li>
+              <strong class="text-slate-300">2026-12-04</strong> — no company was added or removed.
+              The Analytics row and
+              <a href="/privacy" class="text-violet-400 underline underline-offset-2 hover:text-violet-300">Privacy</a>
+              section 8 now say that app.datanika.io is measured with the same self-hosted
+              Plausible, on a separate site named app.datanika.io. Page addresses in the product
+              are included. Pipeline data, credentials, and message bodies are not. The production
+              app is still dark, so this measurement is not switched on there. Plausible was
+              already a named sub-processor. The rows below are left as they were written.
+            </li>
             <li>
               <strong class="text-slate-300">2026-12-04</strong> — no company was added or removed.
               The Telegram row said alert payloads carry service and container identifiers,
