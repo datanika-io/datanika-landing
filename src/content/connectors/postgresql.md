@@ -96,7 +96,7 @@ Extract-load is configured at **`/uploads`**, not on the connection. There is no
 
 1. On the **`/uploads`** row for your upload, click **Run**. (There is no "Run now" on a pipeline page — the button lives on the upload's own row.)
 2. Watch **`/runs`**. The run appears with a status badge, start and finish timestamps, and a **Rows** count; the **Logs** icon on the row opens the detail.
-3. A typical first run takes seconds for a small database and hours for one in the hundreds of GB. Expect later runs to take about as long: every run reads the selected tables again from the start, because an upload keeps no cursor from one run to the next ([Uploads → Incremental cursor](/docs/uploads#incremental-cursor)).
+3. A typical first run takes seconds for a small database and hours for one in the hundreds of GB. **Full database** mode, the default in this guide, keeps no cursor, so a later run reads the selected tables again from the start and takes about as long ([Uploads → Incremental cursor](/docs/uploads#incremental-cursor)). A **Single table** upload with **Enable incremental loading** ticked continues from the cursor the previous successful run reached.
 4. When the run finishes, open **Models** (`/models`) and browse the landed tables. The upload lands them in a schema **derived from the upload's name**: spaces become underscores and the whole thing is lower-cased. So an upload called `customerorders` creates schema `customerorders`, and one called `Customer Orders` creates schema `customer_orders` — worth knowing, since the name field accepts spaces. dlt also creates its own `_dlt_loads` / `_dlt_pipeline_state` / `_dlt_version` bookkeeping tables in that schema, but **Models does not list them** — seeing only your own tables there is correct, not a partial load.
 5. **Click a table to open its model detail page, then click `Load first 100 rows`.** The **Data preview** runs a live `SELECT` against your destination, so the rows on screen are the rows in your warehouse — not a copy of what the run *reported*.
 
@@ -127,7 +127,7 @@ Schedules live on their own page and reference the upload **by name**.
 
 > **Target name is matched against your existing uploads as you type**, and the suggestion list appears directly over the cron field — pick from it rather than typing past it.
 
-**What a scheduled run does to your tables:** every run reads the selected tables again from the start, because an upload keeps no cursor from one run to the next, not even with **Enable incremental loading** ticked ([Uploads → Incremental cursor](/docs/uploads#incremental-cursor)). **Write Disposition** decides what that leaves behind. Under `append`, the default, each run adds another copy of every row: over an unchanged database, a second run doubles every table. Choose `merge` with a primary key to keep one row per key, or `replace` to keep only the latest run's rows.
+**What a scheduled run does to your tables:** A **Single table** upload with **Enable incremental loading** ticked continues from the cursor the previous successful run reached, so a later run reads rows at or past that cursor rather than the whole table again ([Uploads → Incremental cursor](/docs/uploads#incremental-cursor)). A failed run does not move the cursor. **Full database** mode, and a Single table upload with the checkbox off, start each run without the previous run's state and read the selected tables from the start. **Write Disposition** decides what the rows that were read leave behind. Under `append`, the default, those rows are added: over an unchanged database with no cursor, a second run adds another copy of every row. Choose `merge` with a primary key to keep one row per key, or `replace` to keep only the latest run's rows. Changing the write disposition does not restart the cursor.
 
 ## Troubleshooting
 
@@ -143,9 +143,9 @@ Schedules live on their own page and reference the upload **by name**.
 **Cause.** Datanika can't reach your Postgres host. Almost always a firewall or `pg_hba.conf` issue.
 **Fix.** Check, in order: (1) is the host reachable from the internet at all (`nc -zv <host> 5432`), (2) does `pg_hba.conf` have a `hostssl` rule matching `datanika_readonly` from Datanika's IPs, (3) did you reload Postgres after editing `pg_hba.conf` (`SELECT pg_reload_conf();`), (4) is your cloud firewall (AWS SG, GCP VPC, etc.) allowlisting our egress IPs.
 
-### Every run pulls every row, even with an incremental cursor
-**Cause.** An upload keeps no cursor from one run to the next. Each run builds a new dlt pipeline with no stored state, so it starts again from the cursor's initial value, or from the first row when none is set, however monotonic the cursor column is ([core#1404](https://github.com/datanika-io/datanika-core/issues/1404)).
-**Fix.** The full read is expected. To stop the table from growing with every run, set **Write Disposition** to `merge` with a primary key, or `replace`. See [Uploads → Incremental cursor](/docs/uploads#incremental-cursor).
+### A later run read rows it had already loaded
+**Cause.** **Full database** mode, and a **Single table** upload with **Enable incremental loading** left off, have no cursor, so every run starts again from the first row. With the control ticked, a later successful run continues from the cursor the previous successful run reached. It starts again from the initial value when the source connection, source schema, table, cursor column, initial value, destination connection, or destination schema changes. A failed run does not move the cursor. Changing the write disposition does not.
+**Fix.** To re-extract a ticked Single table upload on purpose, change or clear the initial value. See [Uploads → Incremental cursor](/docs/uploads#incremental-cursor).
 
 ### Replication slot filling up the source
 **Cause.** You enabled CDC/logical replication on the source and a replication slot isn't being consumed.

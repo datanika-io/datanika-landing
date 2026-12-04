@@ -16,10 +16,12 @@ stack (Fivetran + dbt Cloud + Airflow).
 
 > **This script measures dlt, not a Datanika upload.** `benchmark.py` calls dlt directly. Its
 > incremental runs keep one pipeline name, `bench_incr`, so dlt resumes its cursor from one run to
-> the next. A Datanika upload builds a new pipeline on every run, so its cursor does not carry over
-> and every run starts again from the beginning of the table
-> ([core#1404](https://github.com/datanika-io/datanika-core/issues/1404)). The incremental timings
-> are therefore not what an upload's second run takes. The full syncs measure the same library an
+> the next. That is the library, not an upload. A Single table SQL upload with Enable incremental
+> loading ticked continues from the cursor the previous successful run reached. The 2026-09-17 text
+> said an upload's cursor does not carry over; that described the pre-fix behavior
+> ([core#1404](https://github.com/datanika-io/datanika-core/issues/1404)). An upload with no cursor
+> still starts each run without the previous run's state. The incremental timings from this script
+> are withdrawn and are not a product measurement. The full syncs measure the same library an
 > upload runs, not an upload.
 
 ## Prerequisites

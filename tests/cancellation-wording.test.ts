@@ -11,10 +11,10 @@ import { resolve } from "path";
  * suite holds the dialog and the API to it. This repository cannot import that file, so the text
  * is restated ONCE below and both docs pages are held to it.
  *
- * 🔑 These are the 2a sentences, not the spec's original D3 (spec D3a). D3 described a mid-flight
- * stop — "cancelling stops further loading" — which core cannot do: a run already inside its engine
- * call runs to the end. The page used to say the opposite in the pessimistic direction ("it does not
- * stop the work yet"), which stopped being true on 2026-09-17 for a run that has not started.
+ * Read from core `run_cancellation.py` `CANCEL_EFFECT` on production `75771fe4` (core#657,
+ * closed 2026-11-21). A cancel between load chunks stops further loading. A model already
+ * running still finishes. The earlier "cannot be interrupted / runs to the end" sentence is
+ * not the product wording.
  *
  * ⚠️ A cross-file agreement test, like `wait-contract-agreement.test.ts`: it cannot see production
  * or core. If core's wording changes, change it there first, then here — this test failing on the
@@ -30,9 +30,11 @@ import { resolve } from "path";
 // read the upload-specific clause as an exemption when an `incremental` model appends too.
 const EFFECT =
   "A run that has not started its work yet stops before anything is read or written. " +
-  "Work already in progress cannot be interrupted: it runs to the end, and the run is then " +
-  "marked cancelled. Data already written to your destination stays there, so a re-run that " +
-  "appends loads those rows again.";
+  "Cancelling stops further loading. Data already written to your destination stays there. " +
+  "A model already running finishes; later loads do not start. " +
+  "Re-running the pipeline reloads from the source according to the pipeline's write " +
+  "disposition — replace overwrites it, append will duplicate the partial rows, merge " +
+  "reconciles on the primary key.";
 
 const BILLING = "You are billed for what was processed before the run stopped.";
 
@@ -66,10 +68,11 @@ describe("what cancelling does is worded the same on every page that says it", (
     expect(visibleText(page)).toContain(BILLING);
   });
 
-  it("the agent page says a run already working is not interrupted", () => {
-    expect(visibleText("docs/ai-agents/index.html")).toContain(
-      "Cancelling does not interrupt work already in progress",
-    );
+  it("the agent page says cancelling stops further loading, and a running model finishes", () => {
+    const page = visibleText("docs/ai-agents/index.html");
+    expect(page).toContain("Cancelling stops further loading");
+    expect(page).toContain("A model already running finishes");
+    expect(page).not.toContain("Cancelling does not interrupt work already in progress");
   });
 
   it("control: a sentence that survives only in a comment does not count", () => {

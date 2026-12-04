@@ -121,44 +121,48 @@ describe("?wait=true outcome contract is stated consistently", () => {
 });
 
 /**
- * `POST /api/v1/runs/{id}/cancel` returns 200 and does not cancel anything
- * (core#657, OPEN): it writes `status = CANCELLED` to the row, never revokes the
- * Celery task, and `complete_run` then overwrites the status back to SUCCESS.
+ * `POST /api/v1/runs/{id}/cancel` stops further loading (core#657, closed).
+ * Read from `run_cancellation.py` on production `75771fe4`: a run that has not
+ * started stops before anything is read or written; cancelling stops further
+ * loading; a model already running finishes; later loads do not start. The
+ * billing sentence is `You are billed for what was processed before the run stopped.`
  *
- * The post's original cleanup step told readers to call it from an `if: cancelled()`
- * job — i.e. it would have manufactured exactly the API callers core#657 warns
- * about, at tutorial scale. It now documents the limitation instead.
- *
- * **When core#657 ships, this section needs the reverse edit** and this test will
- * fail loudly to demand it, which is the point. Do not delete the citation to make
- * the test pass — rewrite the section, then the test.
- *
- * Note the endpoint is absent from the live openapi.json (which documents only
- * GET /runs/{id} and GET /runs/{id}/logs), so the OpenAPI document alone would not
- * have surfaced this. It needed the route handlers:
- *   gh api "repos/datanika-io/datanika-core/contents/datanika/services/api_v1_routes.py?ref=master"
+ * The post used to say the call wrote a status and the load ran to the end.
+ * A dated note may say that was the pre-fix behavior. A current paragraph may not.
+ * This test fails if that old limitation comes back, and if the billing sentence
+ * or the stop sentence disappears. Do not delete the core#657 citation to pass it.
  */
+function oldCancelAsCurrent(src: string): boolean {
+  return src.split(/\n\s*\n/).some(
+    (chunk) =>
+      /load ran to the end|does not stop the worker|keeps metering|still metering|no Cancel button/i.test(
+        chunk,
+      ) && !/pre-fix|not what the product does now/i.test(chunk),
+  );
+}
+
 describe("run cancellation is documented as it actually ships", () => {
-  it("the post does not present cancellation as working", () => {
+  it("the post does not say a cancel leaves the load running, as current behavior", () => {
     const src = read(POST);
     expect(
       /Cancel the run if the job is cancelled/i.test(src),
-      `The CI/CD post has restored the "if: cancelled()" cleanup step that calls ` +
-        `POST /api/v1/runs/{id}/cancel as though it stops the run. It does not ` +
-        `(core#657): the worker continues and overwrites the status back to ` +
-        `success, so the reader is told work stopped that is still running — and ` +
-        `on usage-based plans, still metering.`,
+      "The CI/CD post restored the old if: cancelled() cleanup step. This change did not re-add that recipe.",
     ).toBe(false);
+    expect(oldCancelAsCurrent(src)).toBe(false);
+    const planted = "Cancelling does not stop the worker, and the run keeps metering.";
+    expect(oldCancelAsCurrent(planted)).toBe(true);
+    const noted = "The load ran to the end. That described the pre-fix behavior.";
+    expect(oldCancelAsCurrent(noted)).toBe(false);
   });
 
-  it("the post cites core#657 and says what to do instead", () => {
+  it("the post cites core#657 and states the billing sentence", () => {
     const src = read(POST);
     expect(src, "The CI/CD post no longer cites core#657").toContain("core#657");
+    expect(src).toContain("Cancelling stops further loading");
+    expect(src).toContain("You are billed for what was processed before the run stopped.");
     expect(
       /keeps metering|still metering/i.test(src),
-      `The CI/CD post no longer states the billing consequence of a cancellation ` +
-        `that does not stop work. That is the concrete reason a reader should care; ` +
-        `without it the limitation reads as pedantry and gets skimmed.`,
-    ).toBe(true);
+      "The CI/CD post still says a cancel keeps metering, which is the pre-fix limitation.",
+    ).toBe(false);
   });
 });

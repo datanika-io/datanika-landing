@@ -206,19 +206,11 @@ Four branches, because there are four genuinely different situations: it worked,
 
 ## Cancelling a run
 
-> **Update, 15 September 2026.** One clause in this section is no longer true. A run cancelled while it is running now keeps the status `cancelled` when its task finishes; it is no longer overwritten back to `success`. Everything else here still holds: cancelling does not stop the worker, the extract and the load run to the end, and the run is billed for everything it processed. The original text follows as it was published.
+> **Corrected 2026-12-04.** The 15 September 2026 note, and the paragraphs under it, described the pre-fix behavior: a cancel wrote a status and the load ran to the end, and an earlier draft said the status was overwritten back to `success`. That is not what the product does now ([core#657](https://github.com/datanika-io/datanika-core/issues/657)).
 
-If your workflow is cancelled, the pipeline it started is not. A `202` handed the work to a background worker, and CI walking away doesn't reach it.
+`POST /api/v1/runs/{id}/cancel` accepts a stop. A run that has not started its work yet stops before anything is read or written. Cancelling stops further loading. Data already written to your destination stays there. A model already running finishes; later loads do not start. The Runs page has a **Cancel** button, and [Stopping a run](/docs/runs#stopping-a-run) is the same wording the API returns. You are billed for what was processed before the run stopped.
 
-**And the API cannot currently clean it up for you — plan around that rather than around the endpoint.** `POST /api/v1/runs/{id}/cancel` exists and will return `200` with `"status": "cancelled"` — but that call only writes the status onto the run row. It does not stop the worker. The extract keeps reading, the load keeps writing, and when the task finishes it overwrites the status back to `success`. Tracked as [core#657](https://github.com/datanika-io/datanika-core/issues/657), along with the reason there is no cancel button in the app either: shipping a control onto that behaviour would spread the wrong impression to every user instead of only to API callers.
-
-So don't wire a cleanup step and believe it. Until cancellation actually stops work:
-
-- **Bound the blast radius instead of the run.** Smaller, more frequent pipelines beat one long job you might want to kill.
-- **Assume anything you triggered will finish.** Check the app rather than your CI log for what a cancelled workflow left behind.
-- **On usage-based plans, a run you "cancelled" keeps metering** until it completes on its own. That's the practical reason this is a limitation worth stating rather than a detail.
-
-The one accurate part of the old advice: the endpoint returns **409** with `"not_cancellable"` when the run has already finished, which is a perfectly normal outcome and not something to treat as an error.
+The endpoint returns **409** with `"not_cancellable"` when the run has already finished, which is a perfectly normal outcome and not something to treat as an error.
 
 ## Give CI its own key, scoped down
 

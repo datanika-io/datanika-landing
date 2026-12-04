@@ -21,7 +21,7 @@ Your PostgreSQL database is great for running your app, but running heavy analyt
 
 Datanika loads your PostgreSQL data into BigQuery using [dlt](https://dlthub.com) under the hood — with automatic schema mapping and zero YAML configuration. Here's how to set it up.
 
-> **Corrected 2026-09-17.** This post originally listed incremental loading among what you get, as "only sync new/changed rows". A Datanika upload does not do that: its cursor does not carry from one run to the next, so every run starts again from the beginning of each table ([core#1404](https://github.com/datanika-io/datanika-core/issues/1404)). Under `append`, the default, each scheduled run would then add another copy of every row, so Step 4 now sets the write disposition, and the claim is gone from the list at the end.
+> **Corrected 2026-09-17.** This post originally listed incremental loading among what you get, as "only sync new/changed rows". The 2026-09-17 text said an upload's cursor does not carry from one run to the next. That described the pre-fix behavior ([core#1404](https://github.com/datanika-io/datanika-core/issues/1404)). A Single table SQL upload with Enable incremental loading ticked now continues from the cursor the previous successful run reached. An upload with no cursor, including Full database mode and the checkbox off, still starts each run without the previous run's state, so Step 4 still sets the write disposition for that path.
 
 ## Step 1: Sign Up
 
@@ -69,7 +69,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA public TO datanika_reader;
    - **Full database**: replicate all tables
    - **Single table**: pick specific tables to load
 6. Set a **schema name** for the destination (e.g., `raw_postgres`)
-7. Set **Write Disposition** to `replace`, or to `merge` with a primary key, before you schedule it. `append`, the default, adds another copy of every row each time the upload runs.
+7. Set **Write Disposition** to `replace`, or to `merge` with a primary key, before you schedule a **Full database** upload or a **Single table** upload with **Enable incremental loading** left off. On those uploads, `append`, the default, adds another copy of every row each time the upload runs. A Single table upload with the control ticked continues from the previous successful run's cursor, and changing the write disposition does not restart it.
 
 ## Step 5: Run It
 

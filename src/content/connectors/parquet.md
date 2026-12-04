@@ -29,11 +29,11 @@ Apache Parquet is the "production-grade CSV" — a columnar file format with str
 ## Step 1a — Upload a file through the UI (the common case)
 
 1. In Datanika, open **`/connections`**. The New Connection form is already rendered on the page.
-2. From the **type dropdown**, pick `parquet`. ⚠️ **There are no categories** — the picker is one flat list of all 36 connector types, so scroll to `parquet` rather than looking for a *File* heading. It sits between `json` and `rest_api`. ⚠️ **The popover has a `Search…` box and it currently does nothing** — typing in it leaves all 36 entries showing ([core#1613](https://github.com/datanika-io/datanika-core/issues/1613)). Scroll; don't type.
+2. From the **type dropdown**, pick `parquet`. ⚠️ **There are no categories** — the picker is one flat list of all 36 connector types, so scroll to `parquet` rather than looking for a *File* heading. It sits between `json` and `rest_api`. The popover's `Search…` box filters that list as you type.
 3. **Connection Name** — give it a label, e.g. `sparkexports202604` or `dbtsnapshotcustomers`. **The field strips anything that isn't a letter or a digit as you type**, so `spark-exports-2026-04` becomes `sparkexports202604`. Type the name you want to end up with.
 4. In the **Upload File** section, drag your `.parquet` file into the upload area, or click the **Upload File** button to browse. (There's no in-form preview — the file is read when the pipeline runs.)
 
-   ⚠️ **A `.parq` file will NOT appear in the browse dialog** — the picker's filter lists `.parquet` but not `.parq`, so the rare extension is absent with no error to explain it ([core#1604](https://github.com/datanika-io/datanika-core/issues/1604)). **Rename it to `.parquet`. That is the only remedy today** — the file-path route in Step 1b does not help, because it matches `*.parquet` inside the directory you give it, so a `.parq` file sitting there is skipped and the run simply lands fewer rows than you expected. Measured: a directory holding two `.parquet` files (11 rows between them) and one `.parq` file (2 rows) loaded **11**.
+   The browse dialog lists `.parquet`, `.parq`, and `.pq`. This page used to say `.parq` was absent from that dialog ([core#1604](https://github.com/datanika-io/datanika-core/issues/1604)). Step 1b is a different route: its directory pattern is `*.parquet`, so a `.parq` file in that directory is not part of the match. A directory holding two `.parquet` files (11 rows between them) and one `.parq` file (2 rows) loads the 11. Rename the `.parq` file to `.parquet` when the directory watcher is the route you are using.
 5. Click **Test Connection**, then **Create Connection**.
 
 ![Adding the Parquet connection in Datanika](/docs/connectors/parquet/02-add-connection.png)
@@ -84,9 +84,7 @@ The connection alone moves nothing — the thing that reads the Parquet and writ
 
 1. Open **`/uploads`**. The **New Upload** form is rendered inline on the page.
 2. Fill in **Upload name** (letters, digits and spaces — other characters are stripped as you type), an optional **Description**, the **Source connection** from Step 1, and the **Destination connection** to land in. Each connection entry reads `id — name (type)`, e.g. `12 — parquetlake (parquet)`.
-3. **Batch size** defaults to 10,000 rows. Three more fields appear for a file source, and two of them do not apply to Parquet:
-   - **File Format** — leave it at `auto (detect from type or extension)`.
-   - **Delimiter (CSV)** and **Encoding** — ⚠️ **ignore both.** Parquet is binary and columnar: it has no delimiter, and its strings are UTF-8 by specification. The form offers them to every file source rather than per format ([core#1614](https://github.com/datanika-io/datanika-core/issues/1614)); leaving them empty is correct and changes nothing.
+3. **Batch size** defaults to 10,000 rows. **File Format** is on the form — leave it at `auto (detect from type or extension)`. **Delimiter (CSV)** and **Encoding** are not on this form for a Parquet source. They are offered for a CSV source, whose reader takes them. Parquet is read as Parquet. This page used to say the form offered both on every file source ([core#1614](https://github.com/datanika-io/datanika-core/issues/1614)).
 4. Optionally set the **Schema Contract** — the **Tables** / **Columns** / **Data Type** dropdowns that decide whether a changed incoming shape evolves the destination or fails the run.
 
    ✅ **What you will *not* see, and should not go looking for: Load Mode and Write Disposition.** They are present before you pick a source and disappear the moment the source is a Parquet connection — see the note below.
@@ -112,7 +110,7 @@ The same step through **Step 1b** instead, landing in DuckDB — note the table 
 
 6. Spot-check by comparing `count(*)` against the Parquet footer's `num_rows` — they should match exactly, with no coercion losses. **Parquet is the format that best survives the trip**: because it carries a real schema, a `date32` column arrives as a `DATE` and a `double` as `DOUBLE PRECISION`. The same logical column exported to CSV arrives as text, since CSV carries no types at all.
 
-   ⚠️ **Verify that in the warehouse, not in the Columns list on this page.** The model page currently labels a DuckDB `DOUBLE` column as `FLOAT` ([core#1614](https://github.com/datanika-io/datanika-core/issues/1614)) — in DuckDB those are different types (4-byte vs 8-byte), so the one screen you would use to confirm fidelity is the one that under-reports it. Nothing is lost in the data; ask the destination:
+   The Columns list on this page reads the warehouse type, so a DuckDB `DOUBLE` stays `DOUBLE`. This page used to say that list labelled it `FLOAT` ([core#1614](https://github.com/datanika-io/datanika-core/issues/1614)). To ask the destination directly:
 
    ```bash
    docker exec datanika-celery /app/.venv/bin/python -c \

@@ -211,7 +211,7 @@ Schedules live on their own page and reference the upload **by name**.
 
 ![Scheduling the <Source> upload](/docs/connectors/<source-slug>/05-schedule.png)
 
-**What a scheduled run does to your tables:** `<Say what every run leaves behind. For a SQL source, copy the paragraph from the PostgreSQL guide: every run reads the selected tables again from the start because an upload keeps no cursor between runs, and append, the default, adds another copy of every row. For a SaaS or file source, copy the paragraph from the Stripe or CSV guide: each run replaces the upload's tables with what it fetched.>`
+**What a scheduled run does to your tables:** `<Say what every run leaves behind. For a SQL source, copy the paragraph from the PostgreSQL guide: a Single table upload with Enable incremental loading ticked continues from the cursor the previous successful run reached; Full database mode, and the checkbox off, start each run without the previous run's state, and append, the default, then adds another copy of every row. For a SaaS or file source, copy the paragraph from the Stripe or CSV guide: each run replaces the upload's tables with what it fetched.>`
 
 ## Troubleshooting
 
@@ -231,9 +231,9 @@ Schedules live on their own page and reference the upload **by name**.
 **Cause:** Datanika can't reach <Source> — usually a firewall or IP allowlist issue.
 **Fix:** Allowlist Datanika's egress IPs (see [Self-hosting networking](/docs/self-hosting)) or expose <Source> on a reachable endpoint.
 
-### Every run pulls every row, even with an incremental cursor
-**Cause:** An upload keeps no cursor from one run to the next, so every run reads from the cursor's initial value, or the first row, again ([core#1404](https://github.com/datanika-io/datanika-core/issues/1404)).
-**Fix:** The full read is expected. Set the write disposition to `merge` with a correct primary key, or `replace`, so repeated runs do not add copies. (SQL sources only — a SaaS source renders no such control.)
+### A later run read rows it had already loaded
+**Cause:** Full database mode and a Single table upload with the checkbox off have no cursor. With Enable incremental loading ticked, the next successful run continues from the cursor the previous successful run reached, and a failed run does not move it. Changing the source connection, source schema, table, cursor column, initial value, destination connection, or destination schema starts the next run from the initial value ([Uploads → Incremental cursor](/docs/uploads#incremental-cursor)).
+**Fix:** To re-extract on purpose, change or clear the initial value. Changing the write disposition does not restart the cursor. (SQL sources only — a SaaS source renders no such control and still replaces its tables each run.)
 
 ## Related
 
