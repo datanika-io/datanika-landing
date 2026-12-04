@@ -74,4 +74,23 @@ describe("contact page (landing#795)", () => {
     expect(page).not.toMatch(/\b(crisp|intercom|tawk|chatwoot)\b/i);
     expect(page).not.toMatch(/TELEGRAM_BOT_TOKEN|api\.telegram\.org\/bot/i);
   });
+
+  it("counts a Telegram click and a successful form submit, and leaves the pricing goals", () => {
+    expect(page).toMatch(
+      /<a\b[^>]*href="https:\/\/t\.me\/timev"[^>]*data-plausible-event="Contact: Telegram"/,
+    );
+    const okAt = page.indexOf("response.ok && payload && payload.ok === true");
+    const formGoal = page.indexOf("Contact: Form submitted");
+    expect(formGoal).toBeGreaterThan(okAt);
+    expect(page.indexOf("Contact: Form submitted", formGoal + 1)).toBe(-1);
+    expect(page.slice(0, okAt)).not.toContain("Contact: Form submitted");
+    expect(page).toContain("https://plausible.datanika.io/api/event");
+    expect(page).toContain('d: "datanika.io"');
+    expect(page).not.toMatch(/gtag|googletagmanager|localStorage|document\.cookie|google-ads/i);
+    const pricing = read("src/components/Pricing.astro");
+    expect(pricing).toContain('data-plausible-event="Pricing: Contact sales"');
+    expect(pricing).toContain('plausibleEvent="Pricing: Start free"');
+    expect(pricing).not.toMatch(/ConversionCTA[\s\S]{0,120}Pricing: Contact sales/);
+    expect(pricing).toMatch(/<a\b[^>]*data-plausible-event="Pricing: Contact sales"/);
+  });
 });
