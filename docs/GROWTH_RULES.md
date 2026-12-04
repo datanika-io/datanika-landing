@@ -1117,3 +1117,70 @@ tag — not only in prose a user might skim.
 
 ⚠️ **And the corrected files will keep matching the old phrase**, because a retraction quotes what it
 retracts — so the follow-up sweep needs the *claim*, not the phrase, in that direction too.
+
+## Daily publishing pass (2026-12-03, landing#789)
+
+`datanika.io/blog` (`src/content/blog`) is the canonical. dev.to copies a post the apex already
+serves. A later channel is another row in this pass, with the same gates. There is one editorial
+system.
+
+The mechanism is `tests/daily-publishing-pass.test.ts`. `MIN_GAP_DAYS = 2` stays in
+`tests/scheduled-drafts.test.ts`. This pass does not weaken it.
+
+The pass runs in this order.
+
+**Step 1. Canonical.** Write a new post only when the user-visible change it describes is already
+in the product. A date function cannot make that reading. Date the post on the next day
+`nextCanonicalDate` returns. That day is today or later, so the pass never backdates, and it is at
+least `MIN_GAP_DAYS = 2` after the newest `publishedAt`. The dates `2026-11-28`, `2026-11-29`,
+`2026-11-30`, and `2026-12-01` are not that day. [landing#790](https://github.com/datanika-io/datanika-landing/issues/790)
+stays unwritten while its controls are absent from the product. This pass does not write a post
+about dlt 1.33, merge strategies, ServiceNow, SharePoint, or Kafka Schema Registry.
+
+**Step 2. Each channel that already has an account.** One send per UTC day. The canonical URL on
+the apex must return 200 before the send. A file on landing `dev` is not that URL. The one-a-day
+ceiling is a ceiling. An empty due list is a finished pass: the ceiling does not require a send on
+a day when step 1 had nothing legal to write. On that day the ceiling does allow one send, and the
+send is the oldest already-live unsyndicated post. `oldestSendable` picks it. A live post has a
+canonical file, a `publishedAt` of today or earlier, and an apex status of 200.
+
+**The checklist has to be able to fail.** `dueTargets` counts a target as due only when every row
+below holds. A miss drops that target. It does not drop the whole pass into "send something else."
+
+| gate | when it fails |
+|---|---|
+| the channel row has an account | the channel does not count as due |
+| `src/content/blog/<slug>.md` exists | the syndication target does not count as due |
+| the slug is not held | the target does not count as due |
+| apex status is 200 and `publishedAt` is today or earlier | `oldestSendable` does not return it |
+
+The sensitivity cases are the proof the checklist can fail. An absent file on a row that has an
+account must come back not due. A file that exists on a row whose account is null must come back
+not due. A planted file on the dev.to row must come back due. A function that marks every target
+due fails the first two. A function that marks nothing due fails the third.
+
+Held, and unpublished: `datanika-vs-modern-data-stack`, `email-change-confirmed-at-the-new-address`.
+A blank `publishedAt` on the first of those is not permission to send.
+
+| channel | account | lane |
+|---|---|---|
+| dev.to | `eu_ti_f127c5b5d7535b7174f` | this pass |
+| Reddit, Hacker News, Product Hunt, dlt Slack, dbt Slack | none | [landing#382](https://github.com/datanika-io/datanika-landing/issues/382) |
+
+`username=datanika` is wrong. No `--allow-burst`.
+
+Before a dev.to send, re-list `eu_ti_f127c5b5d7535b7174f` with `plans/growth/scripts/devto_list.py`
+and read dev.to's `Date` header. Read that header again immediately before the POST. When the
+header's UTC day is no longer the day that reading measured, stop and comment the header on
+[landing#789](https://github.com/datanika-io/datanika-landing/issues/789). Do not send on the
+following day as a replacement for the day you missed. Gate 6 in `devto_crosspost.py` still
+refuses a second article on a UTC day that already has one. The list's local `date.today()` is
+not the cadence clock.
+
+Do not reply to Kane Lim, Luis Cruz, or Raju Dandigam.
+
+A channel with no account stays off this pass. Do not create an account. Do not post to Reddit.
+Do not file the awesome-selfhosted pull request.
+
+This pass does not edit `/`, `/privacy`, `/trust`, `/dpa`, or `/pricing`. It does not promote.
+A merge to `dev` is not production.
