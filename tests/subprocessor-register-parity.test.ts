@@ -121,7 +121,8 @@ const NEEDLES: Record<string, RegExp> = {
   "Google LLC :: Contact mailbox delivery": /Google-operated mailbox/i,
   "GitHub, Inc. (Microsoft) :: Source hosting and CI/CD":
     /source code hosting and CI\/CD/i,
-  "Telegram :: Infrastructure alerting": /infrastructure alert/i,
+  "Telegram :: Infrastructure alerting":
+    /infrastructure alert[\s\S]*not stored in the application database/i,
 };
 
 const processorRows = subprocessors.filter((s) => s.scope === "processor");

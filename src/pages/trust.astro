@@ -207,10 +207,12 @@ import Footer from "../components/Footer.astro";
             in each provider's DPA, on their EU–U.S. Data Privacy Framework certifications, and
             on the UK adequacy decision; the contact mailbox is an ordinary Google mailbox and is
             not covered by an agreement of that kind.
-            <strong class="text-slate-300">GitHub</strong> (US) and
-            <strong class="text-slate-300">Telegram</strong> (outside the EEA) are also
-            established outside the EU but receive no customer records — our source code and
-            our infrastructure alerts respectively. Data also leaves the EU when you configure it to — pointing a
+            <strong class="text-slate-300">GitHub</strong> (US) is also
+            established outside the EU and receives no customer records — our source code.
+            <strong class="text-slate-300">Telegram</strong> (outside the EEA) receives our
+            infrastructure alerts and the name, email, and message a visitor types on the
+            contact page. That contact message is sent to the same on-call channel and is
+            not stored in the application database. Data also leaves the EU when you configure it to — pointing a
             pipeline at a US-region BigQuery destination, for example. Full breakdown in
             <a href="/privacy" class="text-violet-400 underline underline-offset-2 hover:text-violet-300">the privacy policy</a>,
             section 9.
@@ -564,8 +566,10 @@ import Footer from "../components/Footer.astro";
               <tr>
                 <td class="py-3 pr-4 font-medium text-white">Telegram (Telegram FZ-LLC)</td>
                 <td class="py-3 pr-4">
-                  Infrastructure alerting to our on-call channel. Payloads carry service and
-                  container identifiers, not customer records.
+                  Infrastructure alerting to our on-call channel, and of the name, email, and
+                  message a visitor types on the contact page to that same channel. Alert payloads
+                  carry service and container identifiers. A contact message is not stored in the
+                  application database.
                 </td>
                 <td class="py-3">Outside the EEA</td>
               </tr>
@@ -583,6 +587,15 @@ import Footer from "../components/Footer.astro";
         <div class="mt-6 rounded-lg border border-slate-800 bg-slate-900/50 p-5">
           <h3 class="text-sm font-medium text-white mb-2">Change log</h3>
           <ul class="text-sm text-slate-400 space-y-1">
+            <li>
+              <strong class="text-slate-300">2026-12-04</strong> — no company was added or removed.
+              The Telegram row said alert payloads carry service and container identifiers,
+              <em>not customer records</em>, and the data-residency paragraph said Telegram
+              receives no customer records. A visitor can type a name, an email, and a message on
+              the contact page. Those three fields are sent to the same on-call channel and are
+              not stored in the application database. Infrastructure alerts still go to that
+              channel. The rows below are left as they were written.
+            </li>
             <li>
               <strong class="text-slate-300">2026-11-09</strong> — a claim about our own product was
               corrected in our favour, and no company was added or removed. This page, our
