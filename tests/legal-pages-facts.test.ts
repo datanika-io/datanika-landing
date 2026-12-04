@@ -872,3 +872,50 @@ describe("Telegram contact messages", () => {
     expect(trust).toMatch(/2026-12-04/);
   });
 });
+
+/**
+ * landing#809. Section 8 used to stop at the marketing site. The product is
+ * measured with the same self-hosted Plausible, on its own site. The production
+ * app is still dark, so the pages must not say that measurement is already on.
+ *
+ * /dpa is outside PAGES. The only /dpa pin in this file is the Annex II
+ * transport sentence. It does not pin this analytics sentence, so this guard
+ * does not read /dpa.
+ */
+describe("app Plausible scope (landing#809)", () => {
+  const SCOPE =
+    "app.datanika.io is measured with the same self-hosted Plausible, on a separate site named app.datanika.io. " +
+    "Page addresses in the product are included. Pipeline data, credentials, and message bodies are not. " +
+    "The production app is still dark, so this measurement is not switched on there.";
+
+  it("keeps the marketing site cookie-free", () => {
+    expect(privacy).toContain(
+      "We do not use tracking cookies, analytics cookies, or third-party advertising cookies.",
+    );
+    expect(privacy).toContain(
+      "Traffic on this marketing site is measured with two cookie-free tools",
+    );
+    expect(privacy).toContain(
+      "Neither sets a cookie, writes to your browser's storage, or gives you an identifier that follows you to other sites",
+    );
+    expect(trust).toContain(
+      "Both are cookie-free: no cookies, no browser storage, no cross-site identifier",
+    );
+    expect(trust).toContain("Cloudflare Web Analytics runs on this marketing site only");
+  });
+
+  it.each(both)("%s states the app site scope and not a live production measurement", (name, src) => {
+    expect(src, name).toContain(SCOPE);
+    expect(src, name).not.toMatch(/already switched on/i);
+    expect(src, name).not.toMatch(/production app is already measured/i);
+  });
+
+  it("records the scope in a dated /trust change-log row", () => {
+    const row = trust.match(
+      /<li>\s*<strong class="text-slate-300">2026-12-04<\/strong>[\s\S]*?separate site named app\.datanika\.io[\s\S]*?<\/li>/,
+    );
+    expect(row, "the 2026-12-04 change log has no app-scope row").not.toBeNull();
+    expect(squash(row![0])).toContain("no company was added or removed");
+    expect(squash(row![0])).toContain("already a named sub-processor");
+  });
+});
