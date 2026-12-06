@@ -33,6 +33,7 @@ import Footer from "../components/Footer.astro";
       >Compose in Gmail</a>
       <a
         href="https://t.me/timev"
+        data-plausible-event="Contact: Telegram"
         class="text-sm text-violet-400 underline underline-offset-2 hover:text-violet-300"
       >@timev</a>
     </div>
@@ -121,6 +122,21 @@ import Footer from "../components/Footer.astro";
         if (response.ok && payload && payload.ok === true) {
           status.textContent = "Thank you. We have your message.";
           form.reset();
+          if (navigator.sendBeacon) {
+            try {
+              navigator.sendBeacon(
+                "https://plausible.datanika.io/api/event",
+                JSON.stringify({
+                  n: "Contact: Form submitted",
+                  u: window.location.href,
+                  d: "datanika.io",
+                  r: document.referrer || null,
+                }),
+              );
+            } catch (_) {
+              /* The form already succeeded. A rejected beacon changes nothing. */
+            }
+          }
           return;
         }
       } catch {
