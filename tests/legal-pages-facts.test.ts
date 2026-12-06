@@ -912,7 +912,7 @@ describe("app Plausible scope (landing#809)", () => {
 
   it("the live analytics claims no longer say the production app is still dark", () => {
     const privacySection = privacy.match(/<h2>8\. Cookies<\/h2>[\s\S]*?<h2>/);
-    const trustCell = trust.match(/Plausible CE \+ Cloudflare Web Analytics[\s\S]*?<\/td>/);
+    const trustCell = trust.match(/Both are cookie-free:[\s\S]*?<\/td>/);
     expect(privacySection, "privacy section 8").not.toBeNull();
     expect(trustCell, "trust analytics cell").not.toBeNull();
     expect(squash(privacySection![0])).not.toMatch(/still dark/);
