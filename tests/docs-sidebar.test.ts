@@ -35,6 +35,7 @@ const EXPECTED_GROUPS = [
       { label: "Transformations", href: "/docs/transformations" },
       { label: "Transformation Guide", href: "/docs/transformations-guide" },
       { label: "Data Catalog", href: "/docs/catalog" },
+      { label: "Lineage", href: "/docs/lineage" },
       { label: "AI Agents", href: "/docs/ai-agents" },
       { label: "MCP Server", href: "/docs/mcp-server" },
     ],
@@ -128,8 +129,9 @@ describe("docs sidebar consistency", () => {
     // 20 = 20 original entries minus API Reference and API Keys (moved to
     // /api/* in issue #105) plus AI Agents (added in issue #96, lives under
     // Build because it's a how-to for building agent-driven automations)
-    // plus MCP Server (issue #254, same group and audience).
-    expect(EXPECTED_SIDEBAR.length).toBe(20);
+    // plus MCP Server (issue #254, same group and audience)
+    // plus Lineage (landing#806, Build, after Data Catalog).
+    expect(EXPECTED_SIDEBAR.length).toBe(21);
   });
 
   it("groups sidebar entries into 5 named groups", () => {

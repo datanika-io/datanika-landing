@@ -1,0 +1,28 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+---
+
+<DocsLayout
+  title="Lineage"
+  description="The Lineage page draws stored DLT loads first, then the dbt transforms that read those loads."
+>
+  <h1>Lineage</h1>
+  <p class="text-lg text-slate-400">Stored DLT loads, then the dbt transforms that read them.</p>
+
+  <h2>What the graph shows</h2>
+  <p>Open <strong>Lineage</strong> in the app. The graph shows the DLT loads and dbt transforms already stored for the organization. A load is drawn first. The transforms that read that load are drawn after it.</p>
+
+  <p>A <strong>load</strong> node is an upload the organization already stored, and the relation that upload wrote when the product already knows that relation. The page uses those stored records. It is not a warehouse scan.</p>
+
+  <p>A <strong>transform</strong> node is a dbt model from the stored manifest, including ephemeral models. Manifest sources stay. <code>depends_on</code> edges stay. The cards on the page are the loads and the transforms.</p>
+
+  <p>An edge runs from the load to the transform that reads it, by the existing source-name match.</p>
+
+  <p>A pipeline is not a required third node.</p>
+
+  <h2>Selecting a node</h2>
+  <p>Select a node to see its name, relation, schema, and materialization, and the models downstream of it.</p>
+
+  <h2>Empty state</h2>
+  <p>When the organization has neither a stored graph nor a load, the page says: "This organization has no stored graph and no load yet. Compile a transformation or store a load."</p>
+</DocsLayout>
