@@ -874,9 +874,9 @@ describe("Telegram contact messages", () => {
 });
 
 /**
- * landing#809. Section 8 used to stop at the marketing site. The product is
- * measured with the same self-hosted Plausible, on its own site. The production
- * app is still dark, so the pages must not say that measurement is already on.
+ * landing#809 described the app site, then said the production app was still
+ * dark. cloud#192 retires that sentence. The live claim is the post-switch
+ * sentence. It does not say the production app is already measuring today.
  *
  * /dpa is outside PAGES. The only /dpa pin in this file is the Annex II
  * transport sentence. It does not pin this analytics sentence, so this guard
@@ -884,9 +884,8 @@ describe("Telegram contact messages", () => {
  */
 describe("app Plausible scope (landing#809)", () => {
   const SCOPE =
-    "app.datanika.io is measured with the same self-hosted Plausible, on a separate site named app.datanika.io. " +
-    "Page addresses in the product are included. Pipeline data, credentials, and message bodies are not. " +
-    "The production app is still dark, so this measurement is not switched on there.";
+    "The signed-in app at app.datanika.io is measured cookieless with the existing self-hosted Plausible, on the Plausible site named app.datanika.io. " +
+    "Page addresses in the product are included. Pipeline data, credentials, and message bodies are not.";
 
   it("keeps the marketing site cookie-free", () => {
     expect(privacy).toContain(
@@ -904,10 +903,32 @@ describe("app Plausible scope (landing#809)", () => {
     expect(trust).toContain("Cloudflare Web Analytics runs on this marketing site only");
   });
 
-  it.each(both)("%s states the app site scope and not a live production measurement", (name, src) => {
+  it.each(both)("%s states the post-switch app scope", (name, src) => {
     expect(src, name).toContain(SCOPE);
     expect(src, name).not.toMatch(/already switched on/i);
     expect(src, name).not.toMatch(/production app is already measured/i);
+    expect(src, name).not.toMatch(/already measuring today/i);
+  });
+
+  it("the live analytics claims no longer say the production app is still dark", () => {
+    const privacySection = privacy.match(/<h2>8\. Cookies<\/h2>[\s\S]*?<h2>/);
+    const trustCell = trust.match(/Plausible CE \+ Cloudflare Web Analytics[\s\S]*?<\/td>/);
+    expect(privacySection, "privacy section 8").not.toBeNull();
+    expect(trustCell, "trust analytics cell").not.toBeNull();
+    expect(squash(privacySection![0])).not.toMatch(/still dark/);
+    expect(squash(trustCell![0])).not.toMatch(/still dark/);
+    expect(squash(privacySection![0])).toContain(SCOPE);
+    expect(squash(trustCell![0])).toContain(SCOPE);
+  });
+
+  it("records the retirement in a dated /trust change-log row", () => {
+    const row = trust.match(
+      /<li>\s*<strong class="text-slate-300">2026-12-06<\/strong>[\s\S]*?Plausible site named app\.datanika\.io[\s\S]*?<\/li>/,
+    );
+    expect(row, "the 2026-12-06 change log has no retirement row").not.toBeNull();
+    expect(squash(row![0])).toContain("no company was added or removed");
+    expect(squash(row![0])).toContain("already a named sub-processor");
+    expect(squash(row![0])).toContain("still dark");
   });
 
   it("records the scope in a dated /trust change-log row", () => {
