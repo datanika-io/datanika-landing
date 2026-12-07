@@ -12,9 +12,9 @@ Open **Lineage**. The page lists a card for every DLT load and every dbt transfo
 
 ## A load, then a transform
 
-A **load** card is an upload the organization already stored. The name on the card is the upload's name. When the catalog already recorded the relation that upload wrote, the card carries that relation, as `schema.table`. A stored upload is listed even when no transform has been compiled yet.
+A **load** card is an [upload](/docs/uploads/) the organization already stored. The name on the card is the upload's name. When the catalog already recorded the relation that upload wrote, the card carries that relation, as `schema.table`. A stored upload is listed even when no transform has been compiled yet.
 
-A **transform** card is a dbt model from the stored manifest. An ephemeral model is included. The materialization on the card is that model's `materialized` setting.
+A **transform** card is a dbt model from the stored manifest. Those models are the ones a [transformation](/docs/transformations/) compiles. An ephemeral model is included. The materialization on the card is that model's `materialized` setting.
 
 The manifest's sources are kept. They are how a load is matched to the models that read it. They are not cards. `depends_on` edges are kept as well.
 
