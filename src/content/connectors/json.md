@@ -29,7 +29,7 @@ JSON is the format your APIs already speak, your logs already emit, and your Saa
 ## Step 1a — Upload a file through the UI (the common case)
 
 1. In Datanika, open **`/connections`**. The New Connection form is already rendered on the page.
-2. From the **type dropdown**, pick `json`. ⚠️ **There are no categories** — the picker is one flat list of all 36 connector types, so scroll to `json` rather than looking for a *File* heading. It sits between `csv` and `parquet`. The popover's `Search…` box filters that list as you type.
+2. From the **type dropdown**, pick `json`. ⚠️ **There are no categories** — the picker is one flat list of all 38 connector types, so scroll to `json` rather than looking for a *File* heading. It sits between `csv` and `parquet`. The popover's `Search…` box filters that list as you type.
 3. **Connection Name** — give it a label, e.g. `apilogs202604` or `segmentexportq1`. **The field strips anything that isn't a letter or a digit as you type**, so `api-logs-2026-04` becomes `apilogs202604`. Type the name you want to end up with.
 4. In the **Upload File** section, drag your `.json` / `.jsonl` / `.ndjson` file into the upload area, or click the **Upload File** button to browse. (There's no in-form preview — the file is parsed when the pipeline runs.)
 
