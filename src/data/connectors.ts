@@ -754,6 +754,66 @@ export const connectors: Connector[] = [
     seoH1: "Asana Data Export",
   },
   {
+    slug: "servicenow",
+    name: "ServiceNow",
+    category: "SaaS & API",
+    direction: "source",
+    description:
+      "Load one ServiceNow table through the Table API. One connection names one table. The form shows instance, username, password, and table.",
+    useCases: [
+      "Load incidents, changes, or CMDB records into a warehouse",
+      "Keep one ServiceNow table on a schedule",
+      "Combine ServiceNow operations data with warehouse reporting",
+    ],
+    // Names and requiredness from servicenow_fields() on core origin/master.
+    // All four inputs carry the required marker. ServiceNow is in SOURCE_TYPES
+    // and not in DESTINATION_TYPES.
+    configFields: [
+      { name: "instance", description: "Instance host or subdomain, such as dev12345 (required)" },
+      { name: "username", description: "Table API username (required)" },
+      { name: "password", description: "Table API password (encrypted at rest) (required)" },
+      { name: "table", description: "Table this connection loads, such as incident (required)" },
+    ],
+    related: ["jira", "zendesk", "slack", "postgresql"],
+    seoTitle: "ServiceNow to Warehouse Pipeline | Datanika",
+    seoDescription:
+      "Load one ServiceNow table into BigQuery, Snowflake, or PostgreSQL with the Table API. One connection names one table and uses basic auth. Start free today.",
+    seoH1: "ServiceNow to Warehouse",
+  },
+  {
+    slug: "sharepoint",
+    name: "SharePoint",
+    category: "SaaS & API",
+    direction: "source",
+    description:
+      "Load a SharePoint list or files from a document library. Mode chooses a Microsoft Graph list delta or csv, jsonl, parquet, and excel files.",
+    useCases: [
+      "Sync a SharePoint list into a warehouse",
+      "Load csv, jsonl, parquet, or excel files from a document library",
+      "Keep a site list or a library folder on a schedule",
+    ],
+    // Names and requiredness from sharepoint_fields() on core origin/master.
+    // The first five inputs carry the required marker. The last five do not.
+    // SharePoint is in SOURCE_TYPES and not in DESTINATION_TYPES.
+    configFields: [
+      { name: "tenant_id", description: "Directory (tenant) ID (required)" },
+      { name: "client_id", description: "Application (client) ID (required)" },
+      { name: "client_secret", description: "Client secret (encrypted at rest) (required)" },
+      { name: "site_id", description: "Site ID, shaped host,site-collection-id,web-id (required)" },
+      { name: "mode", description: "list or files (required)" },
+      { name: "list_title", description: "List title when mode is list. A list load refuses a blank title." },
+      { name: "library", description: "Document library when mode is files. Blank uses the site's default library." },
+      { name: "folder_path", description: "Folder path inside the library. Blank is the library root." },
+      { name: "file_type", description: "csv, jsonl, parquet, or excel when mode is files." },
+      { name: "table_name", description: "Destination table name when mode is files." },
+    ],
+    related: ["csv", "json", "google-sheets", "postgresql"],
+    seoTitle: "SharePoint to Warehouse — Lists and Files | Datanika",
+    seoDescription:
+      "Load a SharePoint list or document-library files into your warehouse. One connection covers list and files mode through Microsoft Graph. Start free today.",
+    seoH1: "SharePoint to Warehouse",
+  },
+  {
     slug: "rest-api",
     name: "REST API",
     category: "SaaS & API",
@@ -945,6 +1005,21 @@ export const connectors: Connector[] = [
         name: "sasl_plain_password",
         description: "SASL password (encrypted at rest) (required with a SASL_* protocol)",
       },
+      // Shown by kafka_fields() on core origin/master. No required marker.
+      // The guide's Schema Registry section already names them; this table
+      // was still the seven older fields.
+      {
+        name: "schema_registry_url",
+        description: "Schema Registry URL (optional). Blank when the topic has no registry.",
+      },
+      {
+        name: "schema_registry_username",
+        description: "Schema Registry username (optional). Needs schema_registry_url.",
+      },
+      {
+        name: "schema_registry_password",
+        description: "Schema Registry password (encrypted at rest) (optional). Needs schema_registry_url.",
+      },
     ],
     related: ["clickhouse", "bigquery", "postgresql", "s3"],
     seoTitle: "Kafka to Warehouse — Streaming Ingestion | Datanika",
@@ -956,10 +1031,10 @@ export const connectors: Connector[] = [
 /**
  * Source-capable and destination-capable connectors, derived.
  *
- * **31 source-capable, 11 destination-capable, 36 in the catalogue.** The two
- * sets overlap by the 6 `both` databases, so they legitimately do not sum to 36:
+ * **33 source-capable, 9 destination-capable, 38 in the catalogue.** The two
+ * sets overlap by the 4 `both` databases, so they legitimately do not sum to 38:
  *
- *     25 source-only + 6 both + 5 destination-only = 36
+ *     29 source-only + 4 both + 5 destination-only = 38
  *
  * Derive both halves from these rather than restating an integer. The connector
  * *total* survived two reversals of the Google Ads withdrawal (#291, #294)
@@ -977,7 +1052,7 @@ export const connectors: Connector[] = [
  *
  * ⚠️ Do not count these with `grep -c 'direction: "source"'`. The `Connector`
  * interface declares `direction: "source" | "destination" | "both"` and that
- * line matches, so the grep returns 26 for 25 source-only entries.
+ * line matches too, so a grep of this file is one higher than the entry count.
  */
 /**
  * ⚠️ **`direction` states what WORKS, not what the catalogue intends.**
