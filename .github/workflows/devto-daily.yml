@@ -1,0 +1,61 @@
+name: dev.to daily
+
+# One article per UTC day, after the 15:07 UTC liveness check.
+#
+# GitHub Actions only honors schedule triggers on the default branch
+# (main). This file on dev does not start the job. The job does not
+# start until a later promotion.
+#
+# The minute is 15:23, after the liveness check at 15:07. The job then
+# waits a random number of seconds, up to two hours, so two days do not
+# post at the same minute. The sender reads dev.to's Date header after
+# that wait and refuses to post before 15:07 UTC.
+
+on:
+  schedule:
+    - cron: "23 15 * * *"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: devto-daily
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Wait a random time inside the window
+        run: sleep $((RANDOM % 7200))
+
+      - name: Send one article when the canonical is live
+        env:
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          set -euo pipefail
+          python scripts/devto_daily.py | tee "$RUNNER_TEMP/devto-daily.out"
+
+      - name: Record the article id
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          id=""
+          while IFS= read -r line; do
+            case "$line" in
+              send_id=[0-9]*) id=${line#send_id=}; break ;;
+            esac
+          done < "$RUNNER_TEMP/devto-daily.out"
+          if [ -z "${id}" ]; then
+            exit 0
+          fi
+          gh issue comment 646 --repo datanika-io/datanika-landing --body "dev.to article ${id}."
