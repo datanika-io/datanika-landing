@@ -111,6 +111,14 @@ const DIST_ALLOWED: { file: string; text: string; reason: string }[] = [
       "The same post's title on the blog listing. Exempts that one string only — another " +
       "post's title carrying a wrong count would still fail here.",
   },
+  {
+    file: "blog/new-connectors-oracle-pipedrive-freshdesk-asana/index.html",
+    text: "36 connectors",
+    reason:
+      "Announcement of the day Oracle, Pipedrive, Freshdesk, and Asana shipped. The sentence " +
+      "is the catalogue size at that moment, not the current catalogue. Exempted in the source " +
+      "suite for the same reason. Exact-string match, so a different count in this file still fails.",
+  },
 ];
 
 function walkHtml(dir: string, out: string[] = []): string[] {

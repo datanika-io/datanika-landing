@@ -74,6 +74,13 @@ const ALLOWED: Allowed[] = [
     text: "32 connectors",
     reason: "Cites the post above by its title. Changing it would misname a real page.",
   },
+  {
+    file: "src/content/blog/new-connectors-oracle-pipedrive-freshdesk-asana.md",
+    text: "36 connectors",
+    reason:
+      "Announcement of the day Oracle, Pipedrive, Freshdesk, and Asana shipped. " +
+      "The sentence is the catalogue size at that moment, not the current catalogue.",
+  },
 ];
 
 function walk(dir: string, out: string[] = []): string[] {
