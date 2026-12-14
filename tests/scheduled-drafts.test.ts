@@ -198,6 +198,20 @@ const scheduledPosts = [
   { file: "language-switcher-before-sign-in.md", date: "2026-11-22", publishedAt: "2026-11-22", category: "product", titleContains: "Language Switcher Is on the Sign-in Pages" },
   { file: "email-change-confirmed-at-the-new-address.md", date: "2026-11-24", publishedAt: "2026-11-24", category: "product", titleContains: "Confirmed at the New Address" },
   { file: "foreign-backup-needs-confirmation.md", date: "2026-11-26", publishedAt: "2026-11-26", category: "product", titleContains: "Waits for Confirmation" },
+  // Growth 2026-12-12 (landing#822). Three weeks at MIN_GAP_DAYS = 2.
+  // The cadence walk reads future publishedAt from the files. These pins
+  // are the membership check. Dates stay in the future relative to 2026-12-12.
+  { file: "catalog-lists-the-table-after-the-load.md", date: "2026-12-13", publishedAt: "2026-12-13", category: "product", titleContains: "Catalog Lists a Table" },
+  { file: "audit-log-entries-are-not-edited.md", date: "2026-12-15", publishedAt: "2026-12-15", category: "product", titleContains: "Audit Log Entry" },
+  { file: "downstream-keeps-its-own-schedule.md", date: "2026-12-17", publishedAt: "2026-12-17", category: "tutorial", titleContains: "Downstream Node Keeps Its Own Schedule" },
+  { file: "csv-json-parquet-file-upload.md", date: "2026-12-19", publishedAt: "2026-12-19", category: "tutorial", titleContains: "CSV, JSON, or Parquet" },
+  { file: "cursor-moves-after-a-successful-run.md", date: "2026-12-21", publishedAt: "2026-12-21", category: "product", titleContains: "Cursor Moves After a Successful Run" },
+  { file: "schema-contract-evolve-freeze-discard.md", date: "2026-12-23", publishedAt: "2026-12-23", category: "product", titleContains: "Evolve, Freeze, or Discard" },
+  { file: "four-roles-and-an-invitation.md", date: "2026-12-25", publishedAt: "2026-12-25", category: "product", titleContains: "Four Roles" },
+  { file: "run-history-filters-the-list.md", date: "2026-12-27", publishedAt: "2026-12-27", category: "tutorial", titleContains: "Run History Filters" },
+  { file: "pipeline-command-is-run-build-or-test.md", date: "2026-12-29", publishedAt: "2026-12-29", category: "tutorial", titleContains: "Run, Build, Test, Seed, Snapshot, or Compile" },
+  { file: "source-freshness-warn-and-error.md", date: "2026-12-31", publishedAt: "2026-12-31", category: "product", titleContains: "Source Freshness" },
+  { file: "preview-sql-compiles-before-the-run.md", date: "2027-01-02", publishedAt: "2027-01-02", category: "tutorial", titleContains: "Preview SQL Compiles" },
 ];
 
 const publishedScheduledPosts = [
