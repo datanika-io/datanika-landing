@@ -212,6 +212,8 @@ const scheduledPosts = [
   { file: "pipeline-command-is-run-build-or-test.md", date: "2026-12-29", publishedAt: "2026-12-29", category: "tutorial", titleContains: "Run, Build, Test, Seed, Snapshot, or Compile" },
   { file: "source-freshness-warn-and-error.md", date: "2026-12-31", publishedAt: "2026-12-31", category: "product", titleContains: "Source Freshness" },
   { file: "preview-sql-compiles-before-the-run.md", date: "2027-01-02", publishedAt: "2027-01-02", category: "tutorial", titleContains: "Preview SQL Compiles" },
+  { file: "contact-form-telegram-delivery.md", date: "2027-01-04", publishedAt: "2027-01-04", category: "product", titleContains: "Contact Form Sends a Message" },
+  { file: "file-source-single-table-merge.md", date: "2027-01-06", publishedAt: "2027-01-06", category: "tutorial", titleContains: "File Source Merge" },
 ];
 
 const publishedScheduledPosts = [
