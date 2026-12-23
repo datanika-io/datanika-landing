@@ -119,6 +119,69 @@ const DIST_ALLOWED: { file: string; text: string; reason: string }[] = [
       "is the catalogue size at that moment, not the current catalogue. Exempted in the source " +
       "suite for the same reason. Exact-string match, so a different count in this file still fails.",
   },
+  {
+    file: "blog/32-connectors-most-took-a-day/index.html",
+    text: "38 connectors",
+    reason:
+      "Dated post. 'View all 38 connectors' is the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "blog/green-tests-broken-connectors/index.html",
+    text: "38 connectors",
+    reason:
+      "Dated post. The footer states the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "blog/open-core-plugin/index.html",
+    text: "38 connectors",
+    reason:
+      "Dated post. Both '38 connectors' sentences are the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "blog/postgresql-to-bigquery/index.html",
+    text: "38 connectors",
+    reason:
+      "Dated post. 'View all 38 connectors' is the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "blog/pricing-v2-math-and-why/index.html",
+    text: "38 connectors",
+    reason:
+      "Dated post. 'All 38 connectors on every tier' is the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "blog/solo-etl-platform-18-phases/index.html",
+    text: "38 connectors",
+    reason:
+      "Dated post. The link states the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "blog/why-we-built-datanika/index.html",
+    text: "38 connectors",
+    reason:
+      "Dated post. The sentence is the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "blog/datanika-rest-api-v1/index.html",
+    text: "38 Connectors",
+    reason:
+      "Dated post. The link text is the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "blog/introducing-datanika/index.html",
+    text: "38 Connectors",
+    reason:
+      "Dated post. The link text is the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
 ];
 
 function walkHtml(dir: string, out: string[] = []): string[] {

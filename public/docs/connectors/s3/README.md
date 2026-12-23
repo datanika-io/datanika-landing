@@ -19,34 +19,33 @@ Referenced from `src/content/connectors/s3.md` (source-only connector).
      up is indistinguishable from neglect. The report REFUSES to print a number if this marker
      and `verified_by: verification-blocked` ever disagree, rather than preferring one of them. -->
 
-> **`verified_date` is `null`, permanently, and that is a correction rather than a regression.**
+> **`verified_date` is `null`, and `verified_by` stays `verification-blocked`.**
 > Recorded 2026-09-11 under `docs/specs/SPEC_CONNECTOR_GUIDE_VERIFICATION.md` (Product, 2026-09-10),
 > which defines *verified* as **a named person having completed a real connection and a run** using
-> this guide. That has not happened for `s3`, and it currently **cannot**: core withdrew the
-> connector ([core#863] — `s3fs` left `uv.lock`, so `fsspec.get_filesystem_class("s3")` raises
-> `ImportError`), so `s3` is not creatable in the product and no walk is possible.
+> this guide. That walk has not happened. There is no screenshot here that shows data landed.
+> `02-add-connection.png` is field parity from 2026-07-19, and a picture of empty inputs is not
+> that walk. The guide is not marked verified without one.
 >
-> This guide is therefore **Tier 3 — an accepted gap**, not a backlog item. Nobody should attempt
-> this capture and conclude the product is broken; it is withdrawn by decision.
+> Re-checked 2026-12-23 against the Arrow listing on core PR 1770 (`853ce3ba`). The steps in
+> `s3.md` describe that listing: the five fields, prefix plus one extension, what Test Connection
+> lists (`*`), and the three readable failures (wrong key, missing bucket, empty or missing
+> prefix) with no credential in the message. The picker change that lets a reader select `s3`
+> is a later core change on [core#863]. This file does not claim that walk has been done.
 >
-> ⚠️ **The page stays published on purpose and must not be deleted** —
-> `tests/connector-availability.test.ts` owns that rule and has a *Why the page stays* section. Only
-> the verification metadata changed here; nothing about what the page serves.
+> ✅ **The value stays `verified_by: verification-blocked`.**
+> `draft-pending-verification` would read as *queued for a walk that can be done now*. The
+> blocker is the missing walk. Product added this value for exactly that state
+> (`docs/specs/SPEC_CONNECTOR_GUIDE_VERIFICATION.md` §2.3).
 >
-> ✅ **Resolved 2026-09-12 — this guide now carries `verified_by: verification-blocked`.**
-> The escalation recorded here was right: `draft-pending-verification` reads as *queued*, and this
-> is *not walkable until the connector returns*. Product added a distinct value for exactly this
-> state (`docs/specs/SPEC_CONNECTOR_GUIDE_VERIFICATION.md` §2.3) and it is now set.
+> 🔑 **This README is what makes the value valid**: §2.3 requires one that names the blocker AND
+> what would lift it. The blocker is the absence of a walked-through screenshot proving data
+> landed. The lift is that screenshot, after a named person completes a real connection and a
+> run with this guide.
 >
-> 🔑 The rule that earns it: **the field encodes reachability**, because reachability is what
-> the `evidenced / reachable` denominator turns on — so a guide nobody can walk is excluded from
-> the denominator rather than counted as a gap nobody can close. **This README is what makes the
-> value valid**: §2.3 requires one that names the blocker AND what would lift it, and the
-> paragraph above does both.
->
-> **Un-defer trigger:** `verification-blocked` → `draft-pending-verification` **when [core#863]
-> closes**, and the denominator moves 30 → 31 in the same change. That trigger has a reader,
-> because someone must close #863.
+> **Un-defer trigger:** `verification-blocked` → `draft-pending-verification` when a reader can
+> select `s3` and walk this guide ([core#863] Step 3, then promotion). Verified is a later
+> state and needs the screenshot. Do not mark the guide verified in the change that only
+> refreshes the steps.
 >
 > [core#863]: https://github.com/datanika-io/datanika-core/issues/863
 

@@ -112,7 +112,7 @@ const byCategory = categoryOrder.map((category) => ({
       <tr><td><code>csv</code></td><td>CSV files (local or uploaded)</td></tr>
       <tr><td><code>json</code></td><td>JSON files (local or uploaded)</td></tr>
       <tr><td><code>parquet</code></td><td>Parquet files (local or uploaded)</td></tr>
-      <tr><td><code>s3</code></td><td><strong>Temporarily unavailable.</strong> An upstream dependency conflict removed the S3 transport from the shipped image, so new S3 connections cannot be created and existing ones will not run until it is restored.</td></tr>
+      <tr><td><code>s3</code></td><td>CSV, JSON, or Parquet under an <code>s3://</code> prefix. One extension per upload. The access key and the secret are both set or both empty.</td></tr>
       <tr><td><code>google_sheets</code></td><td>Google Sheets (service account)</td></tr>
       <tr><td><code>kafka</code></td><td>Streaming consumer (bootstrap servers + topics)</td></tr>
     </tbody>
