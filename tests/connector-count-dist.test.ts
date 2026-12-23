@@ -37,7 +37,7 @@ const ROOT = resolve(__dirname, "..");
 const DIST = resolve(ROOT, "dist");
 
 /** Same shape as the source suite's COUNT_RE, applied to rendered HTML. */
-const RENDERED_RE = /(?<![\w.$+,])(\d{1,4}) connectors?\b/gi;
+const RENDERED_RE = /(?<![\w.$+,])(\d{1,4})(?: built-in)? connectors?\b/gi;
 
 /**
  * 🚨 The scan runs over `inlineText(html)`, not over the raw bytes — landing#505.

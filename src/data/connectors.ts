@@ -1113,6 +1113,21 @@ export const connectors: Connector[] = [
  */
 export const availableConnectors = connectors.filter((c) => !c.withdrawn);
 
+/**
+ * Field names that mean the reader must supply a secret from outside Datanika.
+ * A file upload (`bucket_url`, `uploaded_file_id`) is not one of those: CSV
+ * needs no external credential, and that is a different fact from needing no
+ * Datanika account (landing#835).
+ */
+const EXTERNAL_CREDENTIAL_FIELD =
+  /(password|api[_-]?key|secret|token|credential|oauth|private[_-]?key|service[_-]?account|developer[_-]?token|access[_-]?key|keyfile|^auth$)/i;
+
+export function connectorNeedsExternalCredentials(slug: string): boolean {
+  const connector = connectors.find((c) => c.slug === slug);
+  if (!connector) return true;
+  return connector.configFields.some((field) => EXTERNAL_CREDENTIAL_FIELD.test(field.name));
+}
+
 export const sourceConnectors = availableConnectors.filter((c) => c.direction !== "destination");
 export const destinationConnectors = availableConnectors.filter((c) => c.direction !== "source");
 

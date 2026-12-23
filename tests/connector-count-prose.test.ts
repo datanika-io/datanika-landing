@@ -49,7 +49,10 @@ const SCAN_EXT = new Set([".astro", ".md", ".mdx"]);
  * The negative lookbehind keeps us off "1,032 connectors" style fragments and,
  * critically, off "700+ connectors" (the `+` sits between digits and space).
  */
-const COUNT_RE = /(?<![\w.$+,])(\d{1,4}) connectors?\b/gi;
+// Optional "built-in" sits between the digits and "connectors" on the homepage
+// Features card. The previous pattern required a single space, so "32 built-in
+// connectors" never matched and the live page kept a stale count (landing#835).
+const COUNT_RE = /(?<![\w.$+,])(\d{1,4})(?: built-in)? connectors?\b/gi;
 
 /**
  * Below this, "<N> connectors" is describing a subset ("Phase A: 4 connectors"),
