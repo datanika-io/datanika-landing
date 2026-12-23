@@ -1,8 +1,15 @@
 ---
+import { availableConnectors } from "../data/connectors";
+
+// Derived, never typed. The integrations block on this page already reads
+// `availableConnectors`; a hardcoded 32 here contradicted that count on the
+// live homepage (landing#835).
+const connectorCount = availableConnectors.length;
+
 const features = [
   {
     title: "Extract & Load",
-    description: "32 built-in connectors — databases, SaaS APIs (Stripe, HubSpot, Salesforce), files, and streams. Powered by dlt.",
+    description: `${connectorCount} built-in connectors — databases, SaaS APIs (Stripe, HubSpot, Salesforce), files, and streams. Powered by dlt.`,
     icon: `<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>`,
   },
   {
