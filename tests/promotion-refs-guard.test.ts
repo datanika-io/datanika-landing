@@ -361,8 +361,8 @@ describe("promotion_refs.py — the tracking guard can fail", () => {
 
   it("control: a candidate line that carries a closing keyword is caught", () => {
     const broken = mutate(
-      'candidate_lines.append(f"- #{num} — {title} · via {via}")',
-      'candidate_lines.append(f"- Closes #{num} — {title} · via {via}")',
+      'candidate_lines.append(f"- #{num} — {neutralise(title)} · via {via}")',
+      'candidate_lines.append(f"- Closes #{num} — {neutralise(title)} · via {via}")',
     );
     const at = broken.indexOf("candidate_lines.append(");
     const line = broken.slice(at, broken.indexOf("\n", at));
@@ -372,6 +372,55 @@ describe("promotion_refs.py — the tracking guard can fail", () => {
   it("control: removing the empty-derivation failure is caught", () => {
     const broken = mutate("        if len(commits) >= 3:", "        if False:");
     expect(broken).not.toMatch(/if len\(commits\) >= 3:/);
+  });
+});
+
+describe("promotion_refs.py — borrowed text is neutralised (landing#832)", () => {
+  // A title and an unaccounted subject are borrowed strings. GitHub parses the
+  // promotion body, so each one is wrapped before it is written. The four sites
+  // are the whole set: already-closed, a real close, a candidate, and a subject.
+  const sites = [
+    'lines.append(f"- #{num} — {neutralise(title)} _(already closed)_ · via {via}")',
+    'lines.append(f"- Closes #{num} — {neutralise(title)} · via {via}")',
+    'candidate_lines.append(f"- #{num} — {neutralise(title)} · via {via}")',
+    'f"- `{sha[:7]}` — {neutralise(subjects.get(sha, \'\'))}"',
+  ];
+
+  it("passes every borrowed title and unaccounted subject through neutralise", () => {
+    expect(source).toContain("def neutralise(");
+    for (const site of sites) {
+      expect(source.split(site).length - 1, site).toBe(1);
+    }
+  });
+
+  it("control: a candidate title rendered raw is caught", () => {
+    const broken = source.replace(
+      'candidate_lines.append(f"- #{num} — {neutralise(title)} · via {via}")',
+      'candidate_lines.append(f"- #{num} — {title} · via {via}")',
+    );
+    expect(broken.split(sites[2]).length - 1).toBe(0);
+  });
+
+  it("fences the borrowed string, and a no-op would not", () => {
+    const py = process.platform === "win32" ? "python" : "python3";
+    const driver = [
+      "import importlib.util, json, sys",
+      "spec = importlib.util.spec_from_file_location('promotion_refs', sys.argv[1])",
+      "mod = importlib.util.module_from_spec(spec)",
+      "spec.loader.exec_module(mod)",
+      "print(json.dumps([mod.neutralise(s) for s in json.loads(sys.argv[2])]))",
+    ].join("\n");
+    const samples = ["A plain title", "`code` first", "close #1130", "first\n\nsecond", ""];
+    const result = spawnSync(py, ["-c", driver, SCRIPT, JSON.stringify(samples)], {
+      encoding: "utf8",
+    });
+    expect(result.status, result.stderr).toBe(0);
+    const out = JSON.parse(result.stdout) as string[];
+    expect(out[0]).toBe("`A plain title`");
+    expect(out[1].startsWith("`` ") && out[1].endsWith(" ``")).toBe(true);
+    expect(out[2]).toBe("`close #1130`");
+    expect(out[3].includes("\n")).toBe(false);
+    expect(out[4]).toBe("");
   });
 });
 
