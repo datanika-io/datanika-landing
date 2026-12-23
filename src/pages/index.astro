@@ -12,7 +12,10 @@ import Footer from "../components/Footer.astro";
 import { softwareApplicationJsonLd } from "../data/software-application";
 ---
 
-<Layout extraJsonLd={[softwareApplicationJsonLd]}>
+<Layout
+  title="Datanika — Load, transform, and schedule"
+  extraJsonLd={[softwareApplicationJsonLd]}
+>
   <Navbar />
   <main>
     <Hero />
