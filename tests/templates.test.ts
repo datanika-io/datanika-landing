@@ -163,4 +163,25 @@ describe("csv-to-duckdb template detail page", () => {
   it("advertises zero-credentials positioning in the hero", () => {
     expect(html.toLowerCase()).toContain("zero-credentials");
   });
+
+  it("still asks the reader to create a Datanika account", () => {
+    expect(html).toContain("Create a free Datanika account");
+  });
+
+  it("does not ask the reader to enter CSV credentials", () => {
+    expect(html).not.toContain("Enter your CSV credentials");
+    expect(html).toContain("Upload a CSV file");
+  });
+});
+
+describe("credential-bearing template detail pages", () => {
+  it("still asks for PostgreSQL credentials on postgres-to-bigquery", () => {
+    const html = readHtml("templates/postgres-to-bigquery/index.html");
+    expect(html).toContain("Enter your PostgreSQL credentials");
+  });
+
+  it("still asks for Stripe credentials on stripe-to-postgres", () => {
+    const html = readHtml("templates/stripe-to-postgres/index.html");
+    expect(html).toContain("Enter your Stripe credentials");
+  });
 });

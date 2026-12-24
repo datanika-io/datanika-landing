@@ -49,7 +49,10 @@ const SCAN_EXT = new Set([".astro", ".md", ".mdx"]);
  * The negative lookbehind keeps us off "1,032 connectors" style fragments and,
  * critically, off "700+ connectors" (the `+` sits between digits and space).
  */
-const COUNT_RE = /(?<![\w.$+,])(\d{1,4}) connectors?\b/gi;
+// Optional "built-in" sits between the digits and "connectors" on the homepage
+// Features card. The previous pattern required a single space, so "32 built-in
+// connectors" never matched and the live page kept a stale count (landing#835).
+const COUNT_RE = /(?<![\w.$+,])(\d{1,4})(?: built-in)? connectors?\b/gi;
 
 /**
  * Below this, "<N> connectors" is describing a subset ("Phase A: 4 connectors"),
@@ -80,6 +83,69 @@ const ALLOWED: Allowed[] = [
     reason:
       "Announcement of the day Oracle, Pipedrive, Freshdesk, and Asana shipped. " +
       "The sentence is the catalogue size at that moment, not the current catalogue.",
+  },
+  {
+    file: "src/content/blog/32-connectors-most-took-a-day.md",
+    text: "38 connectors",
+    reason:
+      "Dated post. 'View all 38 connectors' is the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "src/content/blog/green-tests-broken-connectors.md",
+    text: "38 connectors",
+    reason:
+      "Dated post. The footer states the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "src/content/blog/open-core-plugin.md",
+    text: "38 connectors",
+    reason:
+      "Dated post. Both '38 connectors' sentences are the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "src/content/blog/postgresql-to-bigquery.md",
+    text: "38 connectors",
+    reason:
+      "Dated post. 'View all 38 connectors' is the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "src/content/blog/pricing-v2-math-and-why.md",
+    text: "38 connectors",
+    reason:
+      "Dated post. 'All 38 connectors on every tier' is the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "src/content/blog/solo-etl-platform-18-phases.md",
+    text: "38 connectors",
+    reason:
+      "Dated post. The link states the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "src/content/blog/why-we-built-datanika.md",
+    text: "38 connectors",
+    reason:
+      "Dated post. The sentence is the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "src/content/blog/datanika-rest-api-v1.md",
+    text: "38 Connectors",
+    reason:
+      "Dated post. The link text is the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
+  },
+  {
+    file: "src/content/blog/introducing-datanika.md",
+    text: "38 Connectors",
+    reason:
+      "Dated post. The link text is the marketed catalogue while S3 was withdrawn. " +
+      "The post stays as written (core#863). This sentence is about the past.",
   },
 ];
 
@@ -240,6 +306,27 @@ describe("source/destination split in prose matches src/data/connectors.ts (#376
       reason:
         "The tail of '8–15 sources' — the reader's own stack size in the 'keep Fivetran' " +
         "paragraph, not our catalogue.",
+    },
+    {
+      file: "src/content/blog/why-we-built-datanika.md",
+      text: "33 sources",
+      reason:
+        "Dated post. 33 source-capable connectors is the marketed set while S3 was withdrawn. " +
+        "The post stays as written (core#863). This sentence is about the past.",
+    },
+    {
+      file: "src/content/blog/introducing-datanika.md",
+      text: "33 sources",
+      reason:
+        "Dated post. '33 sources' is the marketed source set while S3 was withdrawn. " +
+        "The post stays as written (core#863). This sentence is about the past.",
+    },
+    {
+      file: "src/content/blog/self-hosting-datanika-docker-compose.md",
+      text: "33 sources",
+      reason:
+        "Dated post. '33 sources and 9 destinations' is the marketed split while S3 was withdrawn. " +
+        "The post stays as written (core#863). This sentence is about the past.",
     },
   ];
 

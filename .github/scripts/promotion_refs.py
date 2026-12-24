@@ -141,6 +141,41 @@ CROSS_REPO = re.compile(
 )
 
 
+def neutralise(text: str) -> str:
+    """Render borrowed text so GitHub's closing-keyword parser cannot act on it (core#1543).
+
+    This script writes each promoted issue's **title**, and each unaccounted commit's
+    **subject**, into the generated block. Those strings are not ours: they are whatever
+    somebody typed. When one contains a closing keyword followed by a number, *this
+    generator writes a live closing reference for an issue nobody promoted.*
+
+    Measured on a real promotion. PR #1188's block carries::
+
+        - Closes #1162 — [QA] A commit saying "Does not close #1130" CLOSED #1130 …
+
+    `#1162` is correct and intended. The rest is **the title of #1162**, and GitHub's parser
+    does not know that. Asked what #1188 would close, GitHub answered `#1162` *and* `#1130`.
+    Nobody linked #1130; the generator did.
+
+    A code span is the repair, and it is **unconditional on purpose**. Neutralising only
+    titles that "look dangerous" would mean detecting GitHub's grammar here — a second model
+    of the parser. Wrapping every borrowed string needs no predicate and so has nothing to drift.
+
+    The fence is sized to the content: a title containing backticks would otherwise close the
+    span early and leak the rest of the line.
+    """
+    if not text:
+        return ""
+    flat = text.replace("\r", " ").replace("\n", " ")
+    runs = re.findall(r"`+", flat)
+    fence = "`" * (max((len(r) for r in runs), default=0) + 1)
+    # CommonMark strips one leading and one trailing space, so this pads without changing
+    # what a reader sees -- and without it a title that starts or ends with a backtick
+    # cannot be spanned at all.
+    pad = " " if flat.startswith("`") or flat.endswith("`") else ""
+    return f"{fence}{pad}{flat}{pad}{fence}"
+
+
 def repo_aliases(repo: str) -> set[str]:
     """The spellings that mean *this* repository, lower-cased.
 
@@ -481,9 +516,9 @@ def main() -> int:
             # parses the raw text, so `~~Closes #N~~` still fires. An already-closed
             # issue needs no keyword, and omitting it means a stale or false-positive
             # reference cannot act on an issue this promotion does not own.
-            lines.append(f"- #{num} — {title} _(already closed)_ · via {via}")
+            lines.append(f"- #{num} — {neutralise(title)} _(already closed)_ · via {via}")
         else:
-            lines.append(f"- Closes #{num} — {title} · via {via}")
+            lines.append(f"- Closes #{num} — {neutralise(title)} · via {via}")
 
     # The candidate half. NO closing keyword on any of these lines, by design: a bare
     # `#N` in a PR body closes nothing, which is exactly the property that lets this list
@@ -502,7 +537,7 @@ def main() -> int:
             continue
         title = (issue.get("title") or "").strip()
         via = ", ".join(sorted(tracking[num]))
-        candidate_lines.append(f"- #{num} — {title} · via {via}")
+        candidate_lines.append(f"- #{num} — {neutralise(title)} · via {via}")
 
     unresolved_lines = [
         f"- `#{num}` — {why} · via {', '.join(sorted(via))}"
@@ -512,7 +547,9 @@ def main() -> int:
     # The "I could not tell" half. Two distinct states, kept distinct: a commit that
     # referenced ANOTHER repo's tracker, and a commit that referenced nothing at all.
     # Both used to vanish; only one of them is a convention lapse.
-    unaccounted_lines = [f"- `{sha[:7]}` — {subjects.get(sha, '')}" for sha in unaccounted]
+    unaccounted_lines = [
+        f"- `{sha[:7]}` — {neutralise(subjects.get(sha, ''))}" for sha in unaccounted
+    ]
 
     if (
         not lines

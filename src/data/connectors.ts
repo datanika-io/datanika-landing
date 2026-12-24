@@ -942,11 +942,15 @@ export const connectors: Connector[] = [
       "Ingest application logs stored in S3",
       "Process file-based data exports from partners",
     ],
-    // No published schema (core#863). A field list here is a configuration the
-    // app does not offer. landing#449.
-    configFields: [],
-    withdrawn:
-      "S3 connections cannot currently be created. The connector is hidden in the app, and this page lists no configuration for it. Restoring it is tracked as core#863.",
+    // Same keys as s3_fields(): bucket URL, access key, secret, region, endpoint.
+    // core#863. The setup guide stays verification-blocked until a walk shows data landed.
+    configFields: [
+      { name: "bucket_url", description: "Bucket URL. Required. s3://my-bucket or s3://my-bucket/path/prefix/" },
+      { name: "aws_access_key_id", description: "AWS access key ID. Leave empty together with the secret when an instance role supplies both. A key without its secret is refused." },
+      { name: "aws_secret_access_key", description: "AWS secret access key (encrypted at rest). Leave empty together with the access key when an instance role supplies both." },
+      { name: "region_name", description: "Region, for example us-east-1 (optional)." },
+      { name: "endpoint_url", description: "Endpoint URL for an S3-compatible store such as MinIO (optional). An HTTP or HTTPS URL, with no credentials, query, or fragment." },
+    ],
     related: ["csv", "json", "parquet", "redshift"],
     seoTitle: "S3 to Warehouse — Load S3 Data | Datanika",
     seoDescription: "Load CSV, JSON, and Parquet files from Amazon S3 into Snowflake, BigQuery, or PostgreSQL. Prefix filtering and scheduling built in. Start free on Datanika.",
@@ -1031,10 +1035,10 @@ export const connectors: Connector[] = [
 /**
  * Source-capable and destination-capable connectors, derived.
  *
- * **33 source-capable, 9 destination-capable, 38 in the catalogue.** The two
- * sets overlap by the 4 `both` databases, so they legitimately do not sum to 38:
+ * **34 source-capable, 9 destination-capable, 39 in the catalogue.** The two
+ * sets overlap by the 4 `both` databases, so they legitimately do not sum to 39:
  *
- *     29 source-only + 4 both + 5 destination-only = 38
+ *     30 source-only + 4 both + 5 destination-only = 39
  *
  * Derive both halves from these rather than restating an integer. The connector
  * *total* survived two reversals of the Google Ads withdrawal (#291, #294)
@@ -1108,6 +1112,21 @@ export const connectors: Connector[] = [
  * `connector-count-parity.yml` compares *this* number against core's README.
  */
 export const availableConnectors = connectors.filter((c) => !c.withdrawn);
+
+/**
+ * Field names that mean the reader must supply a secret from outside Datanika.
+ * A file upload (`bucket_url`, `uploaded_file_id`) is not one of those: CSV
+ * needs no external credential, and that is a different fact from needing no
+ * Datanika account (landing#835).
+ */
+const EXTERNAL_CREDENTIAL_FIELD =
+  /(password|api[_-]?key|secret|token|credential|oauth|private[_-]?key|service[_-]?account|developer[_-]?token|access[_-]?key|keyfile|^auth$)/i;
+
+export function connectorNeedsExternalCredentials(slug: string): boolean {
+  const connector = connectors.find((c) => c.slug === slug);
+  if (!connector) return true;
+  return connector.configFields.some((field) => EXTERNAL_CREDENTIAL_FIELD.test(field.name));
+}
 
 export const sourceConnectors = availableConnectors.filter((c) => c.direction !== "destination");
 export const destinationConnectors = availableConnectors.filter((c) => c.direction !== "source");

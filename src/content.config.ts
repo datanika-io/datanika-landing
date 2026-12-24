@@ -77,10 +77,10 @@ const connectors = defineCollection({
      * is true of `openapi` today.
      *
      * `verified_by: "verification-blocked"` means the guide is published and **not walkable
-     * at all** until a named blocker lifts — it is NOT the queue. `s3` is the case: core
-     * withdrew the connector (core#863), so a connection cannot be created and no walk is
-     * possible. Calling that "pending" says a verification is coming, and none is until the
-     * connector returns.
+     * at all** until a named blocker lifts — it is NOT the queue. `s3` is the case
+     * (core#863): there is no walked-through screenshot proving data landed, so the guide
+     * is not marked verified. Calling that "pending" says a verification is coming, and
+     * none is until that walk exists.
      *
      * 🔑 The rule for what earns a value: **the field encodes REACHABILITY**, because
      * reachability is what the denominator turns on — the spec reports `evidenced /

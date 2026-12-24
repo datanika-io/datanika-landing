@@ -5,7 +5,7 @@ import Footer from "../../components/Footer.astro";
 import ConversionCTA from "../../components/ConversionCTA.astro";
 import { templates } from "../../data/templates";
 import type { Template } from "../../data/templates";
-import { connectors } from "../../data/connectors";
+import { connectors, connectorNeedsExternalCredentials } from "../../data/connectors";
 import { renderInline } from "../../utils/inline-markdown";
 
 export function getStaticPaths() {
@@ -44,13 +44,17 @@ const relatedTemplateDetails = template.relatedTemplates
 // HowTo JSON-LD — Google rewards templated how-to pages for commercial
 // queries and shows them in rich results. Steps mirror the visible
 // "How it works" section.
+const sourceNeedsCredentials = connectorNeedsExternalCredentials(template.sourceConnectorSlug);
+
 const howToSteps = [
   {
     name: `Create a free Datanika account and open the ${template.source} → ${template.destination} template`,
     url: tryTemplateHref,
   },
   {
-    name: `Enter your ${template.source} credentials — the template prefills every non-credential field for you`,
+    name: sourceNeedsCredentials
+      ? `Enter your ${template.source} credentials — the template prefills every non-credential field for you`
+      : `Upload a ${template.source} file — the template prefills every other field for you`,
     url: tryTemplateHref,
   },
   {
