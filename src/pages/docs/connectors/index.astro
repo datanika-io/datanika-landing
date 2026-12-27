@@ -1,9 +1,12 @@
 ---
 import DocsLayout from "../../../layouts/DocsLayout.astro";
 import { getCollection } from "astro:content";
+import { getConnectorStatus, displayFor } from "../../../data/connector-status";
+import ConnectorNightlyStatus from "../../../components/ConnectorNightlyStatus.astro";
 
 const entries = await getCollection("connectors", ({ data }) => !data.draft);
 entries.sort((a, b) => a.data.source_name.localeCompare(b.data.source_name));
+const snapshot = await getConnectorStatus();
 ---
 
 <DocsLayout
@@ -23,6 +26,7 @@ entries.sort((a, b) => a.data.source_name.localeCompare(b.data.source_name));
         <a href={`/docs/connectors/${entry.id}`}>{entry.data.source_name}</a>
         {" — "}
         <span class="text-slate-400">{entry.data.description}</span>
+        <ConnectorNightlyStatus display={displayFor(snapshot, entry.data.source)} compact />
       </li>
     ))}
   </ul>

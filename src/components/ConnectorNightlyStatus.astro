@@ -1,0 +1,32 @@
+---
+import type { ConnectorStatusDisplay } from "../data/connector-status";
+
+interface Props {
+  display: ConnectorStatusDisplay;
+  compact?: boolean;
+}
+
+const { display, compact = false } = Astro.props;
+const tone =
+  display.status === "passed"
+    ? "text-emerald-300"
+    : display.status === "failed"
+      ? "text-rose-300"
+      : display.status === "unmeasured"
+        ? "text-amber-300"
+        : "text-slate-400";
+---
+
+<p
+  class={compact ? "mt-2 text-xs text-slate-400" : "mt-4 text-sm text-slate-400"}
+  data-connector-status={display.status}
+  data-connector-status-label={display.label}
+  data-connector-status-date={display.measuredDate}
+  data-connector-status-stale={display.stale ? "true" : "false"}
+  data-connector-status-source={display.source}
+  data-connector-slug={display.slug}
+>
+  Nightly status:
+  <span class={tone}>{display.label}</span>
+  · measured <time datetime={display.measuredDate}>{display.measuredDate}</time>
+</p>
