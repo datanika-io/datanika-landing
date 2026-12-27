@@ -86,6 +86,35 @@ describe("connector-status loader", () => {
     expect(snapshot.source).toBe("fallback");
   });
 
+  it("a body that stalls after headers falls back instead of hanging", async () => {
+    const snapshot = await loadConnectorStatus({
+      fetchTimeoutMs: 30,
+      fetchImpl: async (_url, init) =>
+        ({
+          ok: true,
+          status: 200,
+          json: () =>
+            new Promise((_, reject) => {
+              const signal = init?.signal;
+              if (!signal) {
+                reject(new Error("missing abort signal"));
+                return;
+              }
+              if (signal.aborted) {
+                reject(new DOMException("Aborted", "AbortError"));
+                return;
+              }
+              signal.addEventListener("abort", () => {
+                reject(new DOMException("Aborted", "AbortError"));
+              });
+            }),
+        }) as Response,
+      now: new Date("2026-12-27T12:00:00Z"),
+    });
+    expect(snapshot.source).toBe("fallback");
+    expect(snapshot.payload.run_date).toBe(fallback.run_date);
+  });
+
   it("forceFail uses the committed copy without calling fetch", async () => {
     let called = 0;
     const snapshot = await loadConnectorStatus({

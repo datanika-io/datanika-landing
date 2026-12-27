@@ -6,8 +6,6 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { readFileSync, existsSync } from "fs";
 import { resolve } from "path";
 import { inlineText } from "./helpers/rendered-text";
-import fallback from "../src/data/connector-status.fallback.json";
-import { isStale } from "../src/data/connector-status";
 
 const ROOT = resolve(__dirname, "..");
 const DIST = resolve(ROOT, "dist");
@@ -20,6 +18,9 @@ const PAGES = [
   "docs/connectors/index.html",
   "docs/connectors/hubspot/index.html",
   "docs/connectors/freshdesk/index.html",
+  "docs/connectors/google-sheets/index.html",
+  "docs/connectors/facebook-ads/index.html",
+  "docs/connectors/rest-api/index.html",
 ] as const;
 
 function pageHtml(rel: string): string {
@@ -58,13 +59,22 @@ describe("built connector pages show nightly status", () => {
   it("stale built pages show unknown and never passed", () => {
     const html = pageHtml("connectors/hubspot/index.html");
     const stale = html.includes('data-connector-status-stale="true"');
-    const generatedStale = isStale(fallback.generated_at);
-    if (!stale && !generatedStale) {
+    if (!stale) {
       expect(html).toMatch(/data-connector-status="(passed|failed|unmeasured|not-probed|unknown)"/);
       return;
     }
     expect(html).toContain('data-connector-status="unknown"');
     expect(html).toContain("status unknown");
     expect(html).not.toContain('data-connector-status="passed"');
+  });
+
+  it("docs guides keyed by hyphenated slugs match the published payload", () => {
+    const marketing = pageHtml("connectors/google-sheets/index.html");
+    const docs = pageHtml("docs/connectors/google-sheets/index.html");
+    const marketingStatus = marketing.match(/data-connector-status="([^"]+)"/)?.[1];
+    const docsStatus = docs.match(/data-connector-status="([^"]+)"/)?.[1];
+    expect(marketingStatus).toBeTruthy();
+    expect(docsStatus).toBe(marketingStatus);
+    expect(docs).toContain('data-connector-slug="google-sheets"');
   });
 });

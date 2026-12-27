@@ -62,6 +62,7 @@ export interface LoadConnectorStatusOptions {
   now?: Date;
   fallbackPayload?: unknown;
   forceFail?: boolean;
+  fetchTimeoutMs?: number;
 }
 
 const EMPTY_STALE_PAYLOAD: ConnectorStatusPayload = {
@@ -157,18 +158,22 @@ export function renderStatusLine(display: ConnectorStatusDisplay): string {
   return `Nightly status: ${display.label} · measured ${display.measuredDate}`;
 }
 
-async function fetchWithTimeout(
+async function fetchJsonWithTimeout(
   fetchImpl: typeof fetch,
   url: string,
   ms: number,
-): Promise<Response> {
+): Promise<unknown> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    return await fetchImpl(url, {
+    const res = await fetchImpl(url, {
       headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
       signal: controller.signal,
     });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    return await res.json();
   } finally {
     clearTimeout(timer);
   }
@@ -202,11 +207,8 @@ export async function loadConnectorStatus(
   if (!forceFail) {
     try {
       const fetchImpl = options.fetchImpl ?? fetch;
-      const res = await fetchWithTimeout(fetchImpl, CONNECTOR_STATUS_URL, FETCH_TIMEOUT_MS);
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-      const json: unknown = await res.json();
+      const timeoutMs = options.fetchTimeoutMs ?? FETCH_TIMEOUT_MS;
+      const json: unknown = await fetchJsonWithTimeout(fetchImpl, CONNECTOR_STATUS_URL, timeoutMs);
       validatePayload(json);
       payload = json;
       source = "live";

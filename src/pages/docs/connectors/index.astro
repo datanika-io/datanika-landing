@@ -26,7 +26,7 @@ const snapshot = await getConnectorStatus();
         <a href={`/docs/connectors/${entry.id}`}>{entry.data.source_name}</a>
         {" — "}
         <span class="text-slate-400">{entry.data.description}</span>
-        <ConnectorNightlyStatus display={displayFor(snapshot, entry.data.source)} compact />
+        <ConnectorNightlyStatus display={displayFor(snapshot, entry.id)} compact />
       </li>
     ))}
   </ul>
