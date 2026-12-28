@@ -4,6 +4,10 @@ import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
 import ConversionCTA from "../../components/ConversionCTA.astro";
 import { connectors, availableConnectors, directionLabel } from "../../data/connectors";
+import { getConnectorStatus, displayFor } from "../../data/connector-status";
+import ConnectorNightlyStatus from "../../components/ConnectorNightlyStatus.astro";
+
+const snapshot = await getConnectorStatus();
 
 const categories = [
   { label: "Databases", filter: "Database" },
@@ -31,6 +35,9 @@ const categories = [
       </h1>
       <p class="text-lg sm:text-xl text-slate-400 max-w-3xl mx-auto leading-relaxed">
         Databases, cloud warehouses, SaaS APIs, files, and streaming — connect to your data wherever it lives.
+      </p>
+      <p class="mt-4 text-sm text-slate-400">
+        Nightly smoke result, measured {snapshot.payload.run_date}. A file older than 48 hours shows status unknown.
       </p>
     </div>
   </section>
@@ -63,6 +70,7 @@ const categories = [
                   </span>
                 </div>
                 <p class="text-sm text-slate-400 line-clamp-2">{c.description}</p>
+                <ConnectorNightlyStatus display={displayFor(snapshot, c.slug)} compact />
               </a>
             ))}
           </div>
