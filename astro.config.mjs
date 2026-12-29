@@ -33,10 +33,18 @@ export default defineConfig({
   // /api/, with their own ApiLayout, separate from platform docs.
   // Astro emits these as static stubs at the source paths that 301 to the
   // target. Cloudflare honors the meta refresh / canonical at the edge.
+  // Targets keep the trailing slash: nginx 301s the no-slash URL, so a stub
+  // that canonicalises without it sends Google through a second hop
+  // (landing#850).
   redirects: {
-    "/docs/api": "/api/reference",
-    "/docs/api-keys": "/api/keys",
-    "/docs/api-versioning": "/api/versioning",
+    "/docs/api": "/api/reference/",
+    "/docs/api-keys": "/api/keys/",
+    "/docs/api-versioning": "/api/versioning/",
+    // Removed pages Google still holds (landing#850). Databricks is a live
+    // destination; Linear was never a connector, so the index is the closest
+    // page that exists.
+    "/use-cases/postgresql-to-databricks": "/connectors/databricks/",
+    "/connectors/linear": "/connectors/",
     // NOTE: `/connectors/google-ads` was redirected here from 2026-07-22 to
     // 2026-08-29 while the connector was withdrawn (core#567). core#592
     // restored it, so the redirect is removed rather than re-pointed — a
