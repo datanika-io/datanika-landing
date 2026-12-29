@@ -122,12 +122,15 @@ describe("api sidebar consistency", () => {
     expect(existsSync(docsApiVersioningStub), "/docs/api-versioning redirect stub not built").toBe(true);
 
     const apiHtml = readFileSync(docsApiStub, "utf-8");
-    expect(apiHtml).toContain("/api/reference");
+    expect(apiHtml).toContain('rel="canonical" href="https://datanika.io/api/reference/"');
+    expect(apiHtml).toContain("url=/api/reference/");
 
     const keysHtml = readFileSync(docsApiKeysStub, "utf-8");
-    expect(keysHtml).toContain("/api/keys");
+    expect(keysHtml).toContain('rel="canonical" href="https://datanika.io/api/keys/"');
+    expect(keysHtml).toContain("url=/api/keys/");
 
     const versioningHtml = readFileSync(docsApiVersioningStub, "utf-8");
-    expect(versioningHtml).toContain("/api/versioning");
+    expect(versioningHtml).toContain('rel="canonical" href="https://datanika.io/api/versioning/"');
+    expect(versioningHtml).toContain("url=/api/versioning/");
   });
 });
