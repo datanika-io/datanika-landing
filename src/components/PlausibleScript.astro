@@ -16,7 +16,8 @@
  *
  * landing#859: classify from the landing URL utm_source as well as the
  * referrer, keep a surviving /i/grok path and grok.x.com, and fire on
- * DOMContentLoaded rather than window load.
+ * DOMContentLoaded rather than window load. Campaign lookup uses own keys
+ * only, so inherited names such as constructor are not assistant sources.
  */
 ---
 
@@ -98,6 +99,7 @@
         .trim()
         .toLowerCase();
       if (!raw) return "";
+      if (!Object.prototype.hasOwnProperty.call(AI_UTM_SOURCES, raw)) return "";
       return AI_UTM_SOURCES[raw] || "";
     }
 
