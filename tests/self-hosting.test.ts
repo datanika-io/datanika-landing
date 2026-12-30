@@ -43,4 +43,17 @@ describe("self-hosting guide", () => {
   it("has upgrading section", () => {
     expect(html).toContain("Upgrading");
   });
+
+  it("clones into the directory named datanika", () => {
+    expect(html).toContain(
+      "git clone https://github.com/datanika-io/datanika-core.git datanika",
+    );
+    expect(html).toMatch(/cd datanika(?:\s|<)/);
+  });
+
+  it("starts the stack with docker compose up -d --build", () => {
+    expect(html).toContain(
+      "cp .env.example .env\n# Edit .env — at minimum set POSTGRES_PASSWORD, REDIS_PASSWORD and SECRET_KEY\n# (see Configuration below)\ndocker compose up -d --build",
+    );
+  });
 });
