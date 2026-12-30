@@ -49,6 +49,13 @@ describe("Datanika vs Airbyte comparison page", () => {
     expect(html).toContain("Airbyte Cloud integrates with dbt");
   });
 
+  // Airbyte dbt Cloud integration docs, read 2026-12-30:
+  // "To use the dbt Cloud integration, you must use a paid version of dbt Cloud."
+  // RE-VERIFY against https://docs.airbyte.com/cloud/dbt-cloud-integration
+  it("prints that Airbyte Cloud dbt integration requires a paid dbt Cloud plan", () => {
+    expect(html).toContain("Airbyte Cloud's dbt integration requires a paid dbt Cloud plan");
+  });
+
   it("prints that local Airbyte uses Docker to create a Kubernetes cluster", () => {
     expect(html).toContain("Local Airbyte uses Docker to create a Kubernetes cluster");
   });
