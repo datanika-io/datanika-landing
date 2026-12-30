@@ -1,0 +1,91 @@
+# Datanika
+
+> Datanika is an open-source data pipeline platform. It loads data with dlt, transforms it with dbt-core, and schedules the next run from one UI. Self-host the AGPL-3.0 core, or use the managed cloud at app.datanika.io.
+
+This is the long companion to https://datanika.io/llms.txt. The hosted API discovery file remains https://app.datanika.io/llms.txt.
+
+## What Datanika is
+
+Datanika combines extract and load (dlt), transform (dbt-core), scheduling, and run monitoring. The hosted product is at https://app.datanika.io. The open-source core is at https://github.com/datanika-io/datanika-core.
+
+Honest limits:
+
+- 39 built-in connectors. Do not describe this as a 500+ catalogue.
+- Self-hosting clones the core repository into a directory named `datanika` and builds with Docker Compose.
+- Datanika creates and runs the dbt project. You write SQL models in the product.
+- Hosted Free includes 10 GB processed per month, 1 member, 5 connections, and 2 schedules. Pro is $79/month. Enterprise starts at $399/month. Self-host is $0.
+
+## Two ways to start
+
+### Hosted cloud
+
+1. Open https://app.datanika.io/signup and create an account.
+2. Create an organization if prompted.
+3. Use the CSV to DuckDB template, or add a source and a destination connection.
+4. Run an upload, write a SQL transformation, then schedule it.
+
+### Self-host with Docker Compose
+
+You need Docker Engine 24+ and Compose v2.
+
+```bash
+git clone https://github.com/datanika-io/datanika-core.git datanika
+cd datanika
+cp .env.example .env
+# Set POSTGRES_PASSWORD, REDIS_PASSWORD and SECRET_KEY.
+# Keep the same passwords inside DATABASE_URL and REDIS_URL.
+docker compose up -d --build
+```
+
+Open http://localhost:3000 and create an account. The CSV to DuckDB template is the first pipeline that needs no warehouse credentials.
+
+## First dlt pipeline
+
+On the CSV to DuckDB path:
+
+1. Open Templates and choose CSV to DuckDB, or upload a CSV through File Uploads.
+2. Run the upload. dlt extracts and loads the rows into DuckDB.
+3. Confirm the run succeeded on the Runs page before treating the load as done. A started run is not a successful run.
+
+On a warehouse path, add a source connection and a destination connection, create an upload, and run it.
+
+## First dbt model
+
+1. Open Transformations.
+2. Create a SQL model. Datanika writes and runs the dbt project for that tenant.
+3. Preview or compile, then run the model.
+4. Optional: group models into a pipeline.
+
+## Schedule
+
+1. Open Scheduling.
+2. Create a cron schedule for the upload, transformation, or pipeline.
+3. Watch the next run on the Runs page.
+
+## Set up with an AI assistant
+
+The step-by-step page, including copy-paste prompts for ChatGPT, Claude, and Cursor, is:
+
+https://datanika.io/docs/ai-assistant-setup/
+
+Agents that drive the hosted API should also read:
+
+- https://app.datanika.io/llms.txt
+- https://app.datanika.io/api/v1/agent-guide.md
+- https://app.datanika.io/api/v1/openapi.json
+- https://datanika.io/docs/ai-agents/
+- https://datanika.io/docs/mcp-server/
+
+## Key pages
+
+- https://datanika.io/docs/
+- https://datanika.io/docs/getting-started/
+- https://datanika.io/docs/self-hosting/
+- https://datanika.io/connectors/
+- https://datanika.io/templates/
+- https://datanika.io/pricing/
+- https://datanika.io/compare/airbyte/
+- https://datanika.io/compare/fivetran/
+- https://datanika.io/compare/stitch/
+- https://datanika.io/compare/hevo/
+- https://datanika.io/api/reference/
