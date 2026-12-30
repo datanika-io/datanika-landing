@@ -9,7 +9,67 @@
  * tests/analytics-every-page.test.ts reads dist/ and fails when a built page
  * carries no tag or carries two, and it reads the src and data-domain from this
  * file, so this is the only copy to change.
+ *
+ * landing#854: after the tag, fire a custom event when the visit came from an
+ * AI assistant. tests/ai-referral-tracking.test.ts reads the host list from
+ * this file.
  */
 ---
 
 <script is:inline defer data-domain="datanika.io" src="https://plausible.datanika.io/js/script.tagged-events.js"></script>
+<script is:inline>
+  (function () {
+    var AI_REFERRER_HOSTS = [
+      "chatgpt.com",
+      "chat.openai.com",
+      "perplexity.ai",
+      "www.perplexity.ai",
+      "claude.ai",
+      "gemini.google.com",
+      "copilot.microsoft.com",
+      "grok.com",
+      "www.grok.com",
+    ];
+
+    function hostMatches(hostname) {
+      var host = String(hostname || "").toLowerCase();
+      for (var i = 0; i < AI_REFERRER_HOSTS.length; i++) {
+        var allowed = AI_REFERRER_HOSTS[i];
+        if (host === allowed || host.endsWith("." + allowed)) return true;
+      }
+      return false;
+    }
+
+    function isAiReferrer(referrer) {
+      if (!referrer) return false;
+      var url;
+      try {
+        url = new URL(referrer);
+      } catch (err) {
+        return false;
+      }
+      if (hostMatches(url.hostname)) return true;
+      var host = url.hostname.toLowerCase();
+      if ((host === "x.com" || host === "www.x.com" || host === "twitter.com") &&
+          url.pathname.indexOf("/i/grok") === 0) {
+        return true;
+      }
+      return false;
+    }
+
+    function fire() {
+      if (!isAiReferrer(document.referrer)) return;
+      if (typeof window.plausible !== "function") return;
+      var source = "";
+      try {
+        source = new URL(document.referrer).hostname;
+      } catch (err) {
+        source = "unknown";
+      }
+      window.plausible("AI Referral", { props: { source: source } });
+    }
+
+    if (document.readyState === "complete") fire();
+    else window.addEventListener("load", fire);
+  })();
+</script>

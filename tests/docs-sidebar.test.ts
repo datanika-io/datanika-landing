@@ -37,6 +37,7 @@ const EXPECTED_GROUPS = [
       { label: "Data Catalog", href: "/docs/catalog" },
       { label: "Lineage", href: "/docs/lineage" },
       { label: "AI Agents", href: "/docs/ai-agents" },
+      { label: "AI Assistant Setup", href: "/docs/ai-assistant-setup" },
       { label: "MCP Server", href: "/docs/mcp-server" },
     ],
   },
@@ -131,7 +132,7 @@ describe("docs sidebar consistency", () => {
     // Build because it's a how-to for building agent-driven automations)
     // plus MCP Server (issue #254, same group and audience)
     // plus Lineage (landing#806, Build, after Data Catalog).
-    expect(EXPECTED_SIDEBAR.length).toBe(21);
+    expect(EXPECTED_SIDEBAR.length).toBe(22);
   });
 
   it("groups sidebar entries into 5 named groups", () => {
