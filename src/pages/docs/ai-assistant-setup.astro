@@ -93,11 +93,16 @@ If I later want API or MCP access, send me to https://app.datanika.io/llms.txt a
 
   <h2>How to view AI referrals in Plausible</h2>
   <p>
-    The marketing site records a Plausible custom event named <code>AI Referral</code> when
-    <code>document.referrer</code> is one of these hosts, or a similar assistant host:
+    The marketing site records a Plausible custom event named <code>AI Referral</code> when the
+    visit can be identified as coming from an assistant. Identification uses the referrer host,
+    a surviving <code>x.com/i/grok</code> or <code>twitter.com/i/grok</code> path,
+    <code>grok.x.com</code>, or a landing-URL campaign tag such as
+    <code>utm_source=chatgpt.com</code>. Assistant hosts include
     <code>chatgpt.com</code>, <code>chat.openai.com</code>, <code>perplexity.ai</code>,
     <code>claude.ai</code>, <code>gemini.google.com</code>, <code>copilot.microsoft.com</code>,
-    <code>grok.com</code>, and <code>x.com/i/grok</code>.
+    and <code>grok.com</code>. An origin-only <code>x.com</code> referrer is not classified as
+    Grok, because ordinary X posts use the same host. A visit with neither a usable referrer nor
+    a campaign tag is not recorded as an assistant visit.
   </p>
   <ol>
     <li>Sign in to the private dashboard at <code>https://plausible.datanika.io</code>. An anonymous visit returning 404 is expected. The dashboard is not public.</li>
