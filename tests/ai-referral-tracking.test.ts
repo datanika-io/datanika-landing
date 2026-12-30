@@ -142,6 +142,14 @@ describe("AI referral tracker behaviour", () => {
     expect(calls).toEqual([]);
   });
 
+  it("does not treat inherited object keys as campaign sources", () => {
+    const { calls } = runTracker({
+      referrer: "",
+      href: "https://datanika.io/?utm_source=constructor",
+    });
+    expect(calls).toEqual([]);
+  });
+
   it("fires once the document is interactive, without waiting for window load", () => {
     const { calls, listeners } = runTracker({
       referrer: "https://claude.ai/",
