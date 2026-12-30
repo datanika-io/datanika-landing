@@ -20,12 +20,12 @@ import { availableConnectors, connectors, sourceConnectors, destinationConnector
   </ul>
 
   <h2>Quick Start</h2>
-  <pre tabindex="0"><code>git clone https://github.com/datanika-io/datanika-core.git
-cd datanika-core
+  <pre tabindex="0"><code>git clone https://github.com/datanika-io/datanika-core.git datanika
+cd datanika
 cp .env.example .env
 # Edit .env — at minimum set POSTGRES_PASSWORD, REDIS_PASSWORD and SECRET_KEY
 # (see Configuration below)
-docker compose up -d</code></pre>
+docker compose up -d --build</code></pre>
   <p>App available at <code>http://localhost:3000</code> (frontend) and <code>http://localhost:8000</code> (API).</p>
 
   <div role="note" class="not-prose my-6 rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 text-sm text-amber-100">
@@ -35,7 +35,7 @@ docker compose up -d</code></pre>
   </div>
 
   <h2>Docker Compose Services</h2>
-  <p>A plain <code>docker compose up -d</code> starts these five:</p>
+  <p>A plain <code>docker compose up -d --build</code> starts these five:</p>
   <table>
     <thead>
       <tr>
@@ -173,7 +173,7 @@ docker compose up -d</code></pre>
   <p>Migrations run automatically on first start. For upgrades, pull the latest image and restart.</p>
 
   <h2>Upgrading</h2>
-  <pre tabindex="0"><code>cd datanika-core
+  <pre tabindex="0"><code>cd datanika
 git pull origin master
 docker compose up -d --build</code></pre>
   <p>The app container runs migrations automatically on startup.</p>
@@ -181,7 +181,7 @@ docker compose up -d --build</code></pre>
   <h2>Deploying on Kubernetes</h2>
   <p>A minimal Helm chart ships in-tree at <code>deploy/helm/datanika/</code>. It installs the same image as the Docker Compose path — one <code>app</code> Deployment (frontend + backend), one <code>celery</code> Deployment, bundled Postgres and Redis, and an optional ingress. Read the <a href="https://github.com/datanika-io/datanika-core/blob/master/deploy/helm/datanika/README.md">chart README</a> for the full <code>values.yaml</code> reference.</p>
 
-  <p>Quickstart from a clone of <code>datanika-core</code>:</p>
+  <p>Quickstart from a clone named <code>datanika</code>:</p>
   <pre tabindex="0"><code>helm install my-datanika ./deploy/helm/datanika \
   --namespace datanika --create-namespace \
   --set secrets.POSTGRES_PASSWORD=$(openssl rand -base64 24) \

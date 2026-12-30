@@ -43,4 +43,17 @@ describe("self-hosting guide", () => {
   it("has upgrading section", () => {
     expect(html).toContain("Upgrading");
   });
+
+  it("clones into the directory named datanika", () => {
+    expect(html).toContain(
+      "git clone https://github.com/datanika-io/datanika-core.git datanika",
+    );
+    expect(html).toMatch(/cd datanika(?:\s|<)/);
+  });
+
+  it("starts the stack with docker compose up -d --build", () => {
+    expect(html).toMatch(
+      /cp \.env\.example \.env[\s\S]*?docker compose up -d --build/,
+    );
+  });
 });
