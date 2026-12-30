@@ -52,8 +52,8 @@ describe("self-hosting guide", () => {
   });
 
   it("starts the stack with docker compose up -d --build", () => {
-    expect(html).toMatch(
-      /cp \.env\.example \.env[\s\S]*?docker compose up -d --build/,
+    expect(html).toContain(
+      "cp .env.example .env\n# Edit .env — at minimum set POSTGRES_PASSWORD, REDIS_PASSWORD and SECRET_KEY\n# (see Configuration below)\ndocker compose up -d --build",
     );
   });
 });
