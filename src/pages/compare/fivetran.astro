@@ -9,13 +9,13 @@ import { availableConnectors, connectors } from "../../data/connectors";
 const features = [
   { name: "Data extraction & loading", datanika: true, fivetran: true },
   { name: "700+ connectors", datanika: false, fivetran: true },
-  { name: "dbt transformations built-in", datanika: true, fivetran: false },
+  { name: "dbt-core in the same product UI", datanika: true, fivetran: false },
   { name: "Visual pipeline DAG", datanika: true, fivetran: false },
   { name: "SQL Editor", datanika: true, fivetran: false },
   { name: "File uploads (CSV/JSON/Parquet)", datanika: true, fivetran: false },
   { name: "Data Catalog", datanika: true, fivetran: false },
   { name: "Open-source", datanika: true, fivetran: false },
-  { name: "Self-hostable", datanika: true, fivetran: false },
+  { name: "Self-hostable", datanika: true, fivetran: "Hybrid only (Enterprise or Business Critical)" },
   { name: "No vendor lock-in", datanika: true, fivetran: false },
   { name: "Multi-language UI", datanika: true, fivetran: false },
   { name: "AI Agent API (/llms.txt + agent guide)", datanika: true, fivetran: false },
@@ -37,7 +37,7 @@ const chooseFivetran = [
 
 // DRAFT — Pricing V2 GB-normalized comparison table per SPEC_PRICING_V2.md §6.1.
 // Lives on branch 182-pricing-v2-copy-draft through P1–P4 and merges at P5 cutover.
-// Fivetran numbers are illustrative Starter-tier estimates via the MAR curve on
+// Fivetran numbers are illustrative estimates via the MAR curve on
 // /why-cheaper/ using a mid-range 5 KB/row conversion. The honesty disclosure on
 // /why-cheaper/ applies here too — hit Fivetran's own calculator for a binding
 // number on your specific destination + sync frequency.
@@ -130,7 +130,9 @@ const gbPricingRows = [
                   )}
                 </td>
                 <td class="py-4 pl-4 text-center">
-                  {f.fivetran ? (
+                  {typeof f.fivetran === "string" ? (
+                    <span class="text-slate-300 text-xs">{f.fivetran}</span>
+                  ) : f.fivetran ? (
                     <span class="text-emerald-400">&#10003;</span>
                   ) : (
                     <span class="text-red-400/60">&#10007;</span>
@@ -149,7 +151,7 @@ const gbPricingRows = [
     <div class="max-w-5xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-center mb-3">GB-normalized pricing</h2>
       <p class="text-sm text-slate-400 text-center mb-10 max-w-2xl mx-auto">
-        How the bill looks at three common volumes. Fivetran numbers are illustrative Starter-tier estimates via MAR conversion — open <a href="/why-cheaper" class="text-violet-400 underline hover:text-violet-300">/why-cheaper</a> for the live calculator and the honesty disclosure, or run your own numbers through <a href="https://www.fivetran.com/pricing" class="text-slate-400 underline hover:text-slate-300" rel="nofollow">Fivetran&rsquo;s calculator</a>.
+        How the bill looks at three common volumes. Fivetran numbers are illustrative estimates via MAR conversion — open <a href="/why-cheaper" class="text-violet-400 underline hover:text-violet-300">/why-cheaper</a> for the live calculator and the honesty disclosure, or run your own numbers through <a href="https://www.fivetran.com/pricing" class="text-slate-400 underline hover:text-slate-300" rel="nofollow">Fivetran&rsquo;s calculator</a>.
       </p>
       <div class="rounded-2xl border border-slate-800 bg-slate-900/50 backdrop-blur p-8 overflow-x-auto">
         <table class="w-full text-left">
@@ -157,7 +159,7 @@ const gbPricingRows = [
             <tr class="border-b border-slate-700">
               <th class="pb-4 pr-4 text-sm font-medium text-slate-400">Monthly volume</th>
               <th class="pb-4 px-4 text-sm font-medium text-violet-400 text-center">Datanika</th>
-              <th class="pb-4 pl-4 text-sm font-medium text-slate-400 text-center">Fivetran Starter</th>
+              <th class="pb-4 pl-4 text-sm font-medium text-slate-400 text-center">Fivetran (illustrative)</th>
             </tr>
           </thead>
           <tbody>
@@ -241,14 +243,31 @@ const gbPricingRows = [
         <div class="rounded-2xl border border-slate-800 bg-slate-900/50 backdrop-blur p-8">
           <h3 class="text-xl font-semibold text-slate-400 mb-4">Fivetran</h3>
           <ul class="space-y-2 text-sm text-slate-300">
-            <li>EL only (transforms are a separate add-on)</li>
-            <li>700+ managed connectors</li>
-            <li>SaaS only (no self-host option)</li>
-            <li>Closed source, proprietary</li>
-            <li>Usage-based on MAR (monthly active rows); no per-MAR rate published</li>
+            <li>Connections, transformations, and activations on the pricing page</li>
+            <li>Transformations billed by successful monthly model runs; 5,000 free monthly model runs</li>
+            <li>Standard lists Integration for dbt Core</li>
+            <li>700+ fully managed connectors</li>
+            <li>Managed SaaS. Enterprise and Business Critical can use Hybrid Deployment, with Fivetran as the control plane</li>
+            <li>Proprietary</li>
+            <li>Connections billed by monthly active rows (MAR)</li>
           </ul>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Vendor facts -->
+  <section class="py-12">
+    <div class="max-w-5xl mx-auto px-6">
+      <h2 class="text-xl font-bold mb-4">Vendor facts, read 2026-12-30</h2>
+      <p class="text-sm text-slate-400 mb-4">
+        Fivetran pricing lists transformations billed by successful monthly model runs, 5,000 free monthly model runs, and Integration for dbt Core on Standard. Hybrid Deployment requires an Enterprise or Business Critical plan, and Fivetran remains the control plane. Datanika runs dbt-core against the destination you choose, in the same product. Live <a href="/connectors/" class="text-violet-400 underline hover:text-violet-300">/connectors/</a> lists {availableConnectors.length} connectors.
+      </p>
+      <ul class="text-sm text-slate-400 space-y-2">
+        <li><a href="https://www.fivetran.com/pricing" class="underline hover:text-slate-300" rel="nofollow">https://www.fivetran.com/pricing</a></li>
+        <li><a href="https://fivetran.com/docs/core-concepts/deployment-models/hybrid-deployment" class="underline hover:text-slate-300" rel="nofollow">https://fivetran.com/docs/core-concepts/deployment-models/hybrid-deployment</a></li>
+        <li><a href="https://datanika.io/connectors/" class="underline hover:text-slate-300">https://datanika.io/connectors/</a></li>
+      </ul>
     </div>
   </section>
 

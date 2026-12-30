@@ -13,6 +13,11 @@
  * landing#854: after the tag, fire a custom event when the visit came from an
  * AI assistant. tests/ai-referral-tracking.test.ts reads the host list from
  * this file.
+ *
+ * landing#859: classify from the landing URL utm_source as well as the
+ * referrer, keep a surviving /i/grok path and grok.x.com, and fire on
+ * DOMContentLoaded rather than window load. Campaign lookup uses own keys
+ * only, so inherited names such as constructor are not assistant sources.
  */
 ---
 
@@ -29,7 +34,24 @@
       "copilot.microsoft.com",
       "grok.com",
       "www.grok.com",
+      "grok.x.com",
     ];
+    var AI_UTM_SOURCES = {
+      "chatgpt.com": "chatgpt.com",
+      chatgpt: "chatgpt.com",
+      "chat.openai.com": "chatgpt.com",
+      "perplexity.ai": "perplexity.ai",
+      perplexity: "perplexity.ai",
+      "claude.ai": "claude.ai",
+      claude: "claude.ai",
+      "gemini.google.com": "gemini.google.com",
+      gemini: "gemini.google.com",
+      "copilot.microsoft.com": "copilot.microsoft.com",
+      copilot: "copilot.microsoft.com",
+      "grok.com": "grok.com",
+      grok: "grok.com",
+      "grok.x.com": "grok.x.com",
+    };
 
     function hostMatches(hostname) {
       var host = String(hostname || "").toLowerCase();
@@ -40,36 +62,76 @@
       return false;
     }
 
-    function isAiReferrer(referrer) {
-      if (!referrer) return false;
+    function sourceFromReferrer(referrer) {
+      if (!referrer) return "";
       var url;
       try {
         url = new URL(referrer);
       } catch (err) {
-        return false;
+        return "";
       }
-      if (hostMatches(url.hostname)) return true;
       var host = url.hostname.toLowerCase();
-      if ((host === "x.com" || host === "www.x.com" || host === "twitter.com") &&
-          url.pathname.indexOf("/i/grok") === 0) {
-        return true;
+      if (hostMatches(host)) return host;
+      if (
+        (host === "x.com" || host === "www.x.com" || host === "twitter.com" || host === "www.twitter.com") &&
+        url.pathname.indexOf("/i/grok") === 0
+      ) {
+        return host;
       }
-      return false;
+      return "";
     }
 
-    function fire() {
-      if (!isAiReferrer(document.referrer)) return;
-      if (typeof window.plausible !== "function") return;
-      var source = "";
+    function sourceFromLandingUrl() {
+      var href = "";
       try {
-        source = new URL(document.referrer).hostname;
+        href = String((window.location && window.location.href) || "");
       } catch (err) {
-        source = "unknown";
+        return "";
       }
+      if (!href) return "";
+      var url;
+      try {
+        url = new URL(href);
+      } catch (err) {
+        return "";
+      }
+      var raw = String(url.searchParams.get("utm_source") || "")
+        .trim()
+        .toLowerCase();
+      if (!raw) return "";
+      if (!Object.prototype.hasOwnProperty.call(AI_UTM_SOURCES, raw)) return "";
+      return AI_UTM_SOURCES[raw] || "";
+    }
+
+    function classifyVisit() {
+      return sourceFromReferrer(document.referrer) || sourceFromLandingUrl();
+    }
+
+    var fired = false;
+
+    function fire(attempt) {
+      if (fired) return;
+      var source = classifyVisit();
+      if (!source) return;
+      if (typeof window.plausible !== "function") {
+        if (attempt >= 40) return;
+        setTimeout(function () {
+          fire(attempt + 1);
+        }, 50);
+        return;
+      }
+      fired = true;
       window.plausible("AI Referral", { props: { source: source } });
     }
 
-    if (document.readyState === "complete") fire();
-    else window.addEventListener("load", fire);
+    function start() {
+      fire(0);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", start);
+    } else {
+      start();
+    }
   })();
 </script>

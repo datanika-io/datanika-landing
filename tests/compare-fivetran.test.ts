@@ -36,8 +36,22 @@ describe("Datanika vs Fivetran comparison page", () => {
   //
   // RE-VERIFY against https://www.fivetran.com/pricing before changing this.
   // A number in a test is not a source; the vendor's page is.
-  it("honestly mentions Fivetran connector count (700+, verified 2026-08-30)", () => {
+  it("honestly mentions Fivetran connector count (700+, verified 2026-12-30)", () => {
     expect(html).toContain("700+");
+  });
+
+  it("prints Fivetran transformations billed by successful monthly model runs", () => {
+    expect(html).toContain("successful monthly model runs");
+    expect(html).toContain("5,000 free monthly model runs");
+  });
+
+  it("prints Fivetran Integration for dbt Core on Standard", () => {
+    expect(html).toContain("Integration for dbt Core");
+  });
+
+  it("prints the live Datanika connector count from the catalogue", async () => {
+    const { availableConnectors } = await import("../src/data/connectors");
+    expect(html).toContain(`${availableConnectors.length} connectors`);
   });
 
   it("has CTA to sign up", () => {
@@ -50,5 +64,14 @@ describe("Datanika vs Fivetran comparison page", () => {
 
   it("mentions self-hosting advantage", () => {
     expect(html.toLowerCase()).toContain("self-host");
+  });
+
+  // Fivetran Hybrid Deployment docs, read 2026-12-30:
+  // "You must have an Enterprise or Business Critical plan to use the Hybrid Deployment model."
+  // Fivetran remains the control plane.
+  // RE-VERIFY against https://fivetran.com/docs/core-concepts/deployment-models/hybrid-deployment
+  it("prints Fivetran Hybrid only on Enterprise or Business Critical", () => {
+    expect(html).toContain("Hybrid only (Enterprise or Business Critical)");
+    expect(html).toContain("Fivetran remains the control plane");
   });
 });
