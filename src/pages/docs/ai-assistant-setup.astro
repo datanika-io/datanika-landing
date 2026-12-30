@@ -1,0 +1,112 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+---
+
+<DocsLayout
+  title="Set up Datanika with an AI assistant"
+  description="End-to-end steps an AI assistant can follow: Docker Compose self-host, first dlt pipeline, first dbt model, and a schedule. Copy-paste prompts for ChatGPT, Claude, and Cursor."
+>
+  <h1>Set up Datanika with an AI assistant</h1>
+  <p class="text-lg text-slate-400 mb-8">
+    Give ChatGPT, Claude, Cursor, or another assistant a path it can follow from a blank machine to a scheduled pipeline.
+  </p>
+
+  <p>
+    Point the assistant at <a href="/llms.txt">datanika.io/llms.txt</a> first. That marketing file is not the hosted API file at
+    <a href="https://app.datanika.io/llms.txt">app.datanika.io/llms.txt</a>.
+    The longer companion is <a href="/llms-full.txt">datanika.io/llms-full.txt</a>.
+  </p>
+
+  <h2>What the assistant must not invent</h2>
+  <ul>
+    <li>Datanika currently publishes 39 built-in connectors. It is not a 500+ catalogue.</li>
+    <li>Self-hosting clones <code>datanika-core</code> into a directory named <code>datanika</code> and builds with Docker Compose.</li>
+    <li>Datanika owns the dbt project. The assistant writes SQL models in the product.</li>
+    <li>A started run is not a successful run. Wait for the Runs page to show success.</li>
+  </ul>
+
+  <h2>1. Choose hosted cloud or self-host</h2>
+  <p>
+    Hosted cloud: <a href="https://app.datanika.io/signup">app.datanika.io/signup</a>.
+    Self-host: follow <a href="/docs/self-hosting">Self-Hosting</a>. The clone-and-build path is:
+  </p>
+  <pre tabindex="0"><code>git clone https://github.com/datanika-io/datanika-core.git datanika
+cd datanika
+cp .env.example .env
+# Set POSTGRES_PASSWORD, REDIS_PASSWORD and SECRET_KEY.
+# Keep the same passwords inside DATABASE_URL and REDIS_URL.
+docker compose up -d --build</code></pre>
+  <p>Then open <code>http://localhost:3000</code> and create an account. The assistant should not start Docker unless the human asked for a self-host install.</p>
+
+  <h2>2. Run the first dlt pipeline</h2>
+  <p>
+    The first pipeline that needs no warehouse credentials is the
+    <a href="/templates/csv-to-duckdb">CSV to DuckDB template</a>.
+    Upload a CSV, run the upload, and confirm the run succeeded. dlt extracts and loads the rows.
+  </p>
+  <p>
+    For a warehouse path, add a source connection and a destination connection, create an upload, and run it.
+    See <a href="/docs/getting-started">Getting Started</a> and <a href="/docs/uploads">Uploads</a>.
+  </p>
+
+  <h2>3. Create the first dbt model</h2>
+  <p>
+    Open Transformations and write a SQL model against the tables that landed.
+    Datanika compiles and runs dbt-core for that tenant. Preview or compile before the first run.
+    See <a href="/docs/transformations">Transformations</a>.
+  </p>
+
+  <h2>4. Schedule the next run</h2>
+  <p>
+    Open Scheduling, attach a cron expression to the upload, transformation, or pipeline, and watch the next run.
+    See <a href="/docs/scheduling">Scheduling &amp; Dependencies</a>.
+  </p>
+
+  <h2>Copy-paste prompts</h2>
+  <p>Paste one of these into the assistant. Replace the bracketed choices. Do not paste secrets into a public chat.</p>
+
+  <h3>ChatGPT</h3>
+  <pre tabindex="0"><code>Read https://datanika.io/llms.txt and https://datanika.io/docs/ai-assistant-setup/.
+I want to [self-host Datanika with Docker Compose / use the hosted cloud at app.datanika.io].
+Walk me through: start the stack or sign up, run the first dlt pipeline with the CSV to DuckDB template, create the first SQL model that Datanika runs with dbt-core, then schedule it.
+Stay honest: 39 connectors, clone-and-build self-host, and Datanika owns the dbt project.
+Wait for a successful run before calling a step done.</code></pre>
+
+  <h3>Claude</h3>
+  <pre tabindex="0"><code>You are helping me set up Datanika. Start from https://datanika.io/llms.txt and follow https://datanika.io/docs/ai-assistant-setup/ in order.
+Target: [self-host / hosted cloud].
+Do not invent connector counts. Self-host by cloning and building. Write SQL models in Datanika; Datanika runs dbt-core.
+After each step, tell me the exact UI page or command, then wait for me to confirm the run succeeded.</code></pre>
+
+  <h3>Cursor</h3>
+  <pre tabindex="0"><code>Use https://datanika.io/llms.txt, https://datanika.io/llms-full.txt, and https://datanika.io/docs/ai-assistant-setup/.
+If I am self-hosting, give me the clone-and-build commands from that guide and stop before running Docker unless I ask.
+Then outline the first dlt pipeline, the first dbt SQL model inside Datanika, and a cron schedule.
+If I later want API or MCP access, send me to https://app.datanika.io/llms.txt and https://datanika.io/docs/mcp-server/.</code></pre>
+
+  <h2>If the assistant will drive the API</h2>
+  <p>
+    After the product is running, use <a href="/docs/ai-agents">AI Agents</a> and
+    <a href="/docs/mcp-server">MCP Server</a>. Those pages describe the hosted API and MCP tools.
+    The marketing <code>/llms.txt</code> stays the map of datanika.io.
+  </p>
+
+  <h2>How to view AI referrals in Plausible</h2>
+  <p>
+    The marketing site records a Plausible custom event named <code>AI Referral</code> when
+    <code>document.referrer</code> is one of these hosts, or a similar assistant host:
+    <code>chatgpt.com</code>, <code>chat.openai.com</code>, <code>perplexity.ai</code>,
+    <code>claude.ai</code>, <code>gemini.google.com</code>, <code>copilot.microsoft.com</code>,
+    <code>grok.com</code>, and <code>x.com/i/grok</code>.
+  </p>
+  <ol>
+    <li>Sign in to the private dashboard at <code>https://plausible.datanika.io</code>. An anonymous visit returning 404 is expected. The dashboard is not public.</li>
+    <li>Open the <code>datanika.io</code> site.</li>
+    <li>Open <strong>Sources</strong> and look for those assistant hosts. That is the raw referrer view.</li>
+    <li>If a goal named <code>AI Referral</code> is already listed under Goals, open it. If it is not listed, create a custom-event goal whose event name is exactly <code>AI Referral</code>.</li>
+    <li>To keep a saved filter, create a segment whose source is one of the assistant hosts above, or whose goal is <code>AI Referral</code>.</li>
+  </ol>
+  <p class="text-sm text-slate-400">
+    A missing goal does not mean the event is absent. Create the goal with that exact name, then reload the dashboard.
+  </p>
+</DocsLayout>

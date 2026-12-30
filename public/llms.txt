@@ -1,0 +1,49 @@
+# Datanika
+
+> Datanika is an open-source data pipeline platform. It loads data with dlt, transforms it with dbt-core, and schedules the next run from one UI. Self-host the AGPL-3.0 core, or use the managed cloud at app.datanika.io.
+
+Base URL: https://datanika.io/
+
+This marketing file describes datanika.io. The hosted API discovery file is a separate document at https://app.datanika.io/llms.txt.
+
+Datanika currently publishes 39 built-in connectors. That is not a Fivetran-scale catalogue. Self-hosting is clone-and-build from a named checkout; there is no public `datanika-core` image. Datanika owns the dbt project for each tenant. You write SQL models in the product.
+
+## Docs
+
+- [Documentation overview](https://datanika.io/docs/): What Datanika is and how the pieces fit
+- [Getting started](https://datanika.io/docs/getting-started/): First pipeline on the hosted app
+- [Set up Datanika with an AI assistant](https://datanika.io/docs/ai-assistant-setup/): End-to-end steps an agent can follow, plus copy-paste prompts
+- [Self-hosting](https://datanika.io/docs/self-hosting/): Docker Compose on your own machine
+- [AI agents](https://datanika.io/docs/ai-agents/): REST golden path, discovery documents, capability tiers
+- [MCP server](https://datanika.io/docs/mcp-server/): Hosted and local MCP for Claude, Cursor, and similar clients
+- [Transformations](https://datanika.io/docs/transformations/): SQL models run by dbt-core inside Datanika
+- [Scheduling](https://datanika.io/docs/scheduling/): Cron schedules and dependencies
+
+## Product
+
+- [Homepage](https://datanika.io/): Load, transform, and schedule in one tool
+- [Connectors](https://datanika.io/connectors/): The 39 built-in sources and destinations
+- [Templates](https://datanika.io/templates/): Stripe to PostgreSQL, PostgreSQL to BigQuery, CSV to DuckDB
+- [Pricing](https://datanika.io/pricing/): Hosted Free, Pro, and Enterprise. Self-host is $0
+- [AI agents landing](https://datanika.io/ai-agents/): Product overview for agent-driven pipelines
+
+## Comparisons
+
+- [Datanika vs Airbyte](https://datanika.io/compare/airbyte/): Self-host without Kubernetes; EL and T in one UI
+- [Datanika vs Fivetran](https://datanika.io/compare/fivetran/): Open-source core and self-host option
+- [Datanika vs Stitch](https://datanika.io/compare/stitch/): Open-source alternative with built-in transform
+- [Datanika vs Hevo](https://datanika.io/compare/hevo/): Open-source pipeline platform comparison
+
+## API and agents
+
+- [API reference](https://datanika.io/api/reference/): REST endpoints, auth, and scopes
+- [API keys](https://datanika.io/api/keys/): How to create a key
+- [Hosted API llms.txt](https://app.datanika.io/llms.txt): API discovery for app.datanika.io, not this marketing file
+- [Agent guide](https://app.datanika.io/api/v1/agent-guide.md): Hosted API strategy guide
+- [OpenAPI](https://app.datanika.io/api/v1/openapi.json): Hosted OpenAPI spec
+- [Full marketing context](https://datanika.io/llms-full.txt): Longer companion to this file
+
+## Optional
+
+- [Source](https://github.com/datanika-io/datanika-core): AGPL-3.0 core
+- [CSV to DuckDB template](https://datanika.io/templates/csv-to-duckdb/): First pipeline that needs no warehouse credentials
