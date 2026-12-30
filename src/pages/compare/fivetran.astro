@@ -15,7 +15,7 @@ const features = [
   { name: "File uploads (CSV/JSON/Parquet)", datanika: true, fivetran: false },
   { name: "Data Catalog", datanika: true, fivetran: false },
   { name: "Open-source", datanika: true, fivetran: false },
-  { name: "Self-hostable", datanika: true, fivetran: false },
+  { name: "Self-hostable", datanika: true, fivetran: "Hybrid only (Enterprise or Business Critical)" },
   { name: "No vendor lock-in", datanika: true, fivetran: false },
   { name: "Multi-language UI", datanika: true, fivetran: false },
   { name: "AI Agent API (/llms.txt + agent guide)", datanika: true, fivetran: false },
@@ -130,7 +130,9 @@ const gbPricingRows = [
                   )}
                 </td>
                 <td class="py-4 pl-4 text-center">
-                  {f.fivetran ? (
+                  {typeof f.fivetran === "string" ? (
+                    <span class="text-slate-300 text-xs">{f.fivetran}</span>
+                  ) : f.fivetran ? (
                     <span class="text-emerald-400">&#10003;</span>
                   ) : (
                     <span class="text-red-400/60">&#10007;</span>
@@ -259,7 +261,7 @@ const gbPricingRows = [
     <div class="max-w-5xl mx-auto px-6">
       <h2 class="text-xl font-bold mb-4">Vendor facts, read 2026-12-30</h2>
       <p class="text-sm text-slate-400 mb-4">
-        Fivetran pricing lists transformations billed by successful monthly model runs, 5,000 free monthly model runs, and Integration for dbt Core on Standard. Datanika runs dbt-core against the destination you choose, in the same product. Live <a href="/connectors/" class="text-violet-400 underline hover:text-violet-300">/connectors/</a> lists {availableConnectors.length} connectors.
+        Fivetran pricing lists transformations billed by successful monthly model runs, 5,000 free monthly model runs, and Integration for dbt Core on Standard. Hybrid Deployment requires an Enterprise or Business Critical plan, and Fivetran remains the control plane. Datanika runs dbt-core against the destination you choose, in the same product. Live <a href="/connectors/" class="text-violet-400 underline hover:text-violet-300">/connectors/</a> lists {availableConnectors.length} connectors.
       </p>
       <ul class="text-sm text-slate-400 space-y-2">
         <li><a href="https://www.fivetran.com/pricing" class="underline hover:text-slate-300" rel="nofollow">https://www.fivetran.com/pricing</a></li>

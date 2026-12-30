@@ -65,4 +65,13 @@ describe("Datanika vs Fivetran comparison page", () => {
   it("mentions self-hosting advantage", () => {
     expect(html.toLowerCase()).toContain("self-host");
   });
+
+  // Fivetran Hybrid Deployment docs, read 2026-12-30:
+  // "You must have an Enterprise or Business Critical plan to use the Hybrid Deployment model."
+  // Fivetran remains the control plane.
+  // RE-VERIFY against https://fivetran.com/docs/core-concepts/deployment-models/hybrid-deployment
+  it("prints Fivetran Hybrid only on Enterprise or Business Critical", () => {
+    expect(html).toContain("Hybrid only (Enterprise or Business Critical)");
+    expect(html).toContain("Fivetran remains the control plane");
+  });
 });
